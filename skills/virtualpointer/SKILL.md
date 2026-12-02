@@ -1,10 +1,10 @@
 ---
 name: virtualpointer
-description: "UEFN Virtual Pointer — cross-platform pointer input via Verse Enhanced Input: TouchMapping, PointerSelect and PointerZoom (both publishable; touch pinch values 50x larger), swipes, taps, pinch zoom/scale, screen-space deproject and world traces. Use when the user mentions virtual pointer, touch mapping, PointerSelect, PointerZoom, pinch, swipe, tap-to-select, or cross-platform on-screen pointer."
+description: "UEFN Virtual Pointer — cross-platform pointer input via Verse Enhanced Input: TouchMapping, PointerSelect and PointerZoom (both publishable; touch pinch values 50x larger), swipes, taps, pinch zoom/scale, screen-space deproject and world traces. Use when the user mentions virtual pointer, touch mapping, PointerSelect, PointerZoom, pinch, swipe, tap-to-select, or cross-platform on-screen pointer, or custom mobile/touch game controls (move stick, jump/attack/defend buttons, hide default buttons, HUD Controller touch layout)."
 license: MIT
 metadata:
   label: UEFN Virtual Pointer
-  version: 9
+  version: 10
   author: UEFN-Ducky
   copyright: Copyright 2026 Mindful Path Company, LLC
   allow_redistribute: true
@@ -153,6 +153,8 @@ All templates subscribe existing players + `PlayerAddedEvent`, keep cancelables 
   Load when: Scaffolding a complete creative_device for VP picking
 - `references/touch_layout_override.md` — Developer touchscreen layouts: UMG Canvas + Touch Control Layout Override (`DeveloperLayoutButtonProxy`) on a HUD Controller, Apply Canvas Transform, hiding default buttons from Verse
   Load when: Moving, re-icons, recoloring or hiding Fortnite's default touch buttons (Jump, Shoot, Sprint …), HUD Controller touch layout, or mobile buttons the island doesn't use
+- `references/mobile_game_controls.md` — **Full recipe** for custom mobile game controls: action→button mapping, SVG→PNG icons, W_TouchLayout via Python + Epic ObjectToolset, HUD Controller override, hiding every unused default button, removing stray Input Trigger buttons, verify, symptom table
+  Load when: "custom mobile controls", "only our buttons while playing", move stick left / attack right, mobile buttons for a fighter/platformer/shooter, or stray hand-icon buttons on mobile
 
 ## Verify
 

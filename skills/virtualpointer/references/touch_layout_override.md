@@ -11,6 +11,10 @@ controls, Backpack, Map Ping, Toggle Map …) can be moved, restyled, given a ne
 hidden per island. This is separate from the player's own layout customization. Not
 Virtual Pointer input — that is the rest of this skill.
 
+> Building a game's whole mobile control scheme (only your buttons while playing)? Follow
+> `mobile_game_controls` — `skill_read_subskill("virtualpointer", "mobile_game_controls")` —
+> it has the exact Python / Epic MCP calls, the tool traps, and stray Input Trigger buttons.
+
 ## Build the layout (UMG)
 
 1. Create a User Widget with a **Canvas** root (`create_widget_blueprint`,

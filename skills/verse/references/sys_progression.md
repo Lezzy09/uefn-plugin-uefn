@@ -101,19 +101,19 @@ don't keep re-firing.
 
 ### Progress-bar HUD
 
-A progress bar is a `color_block` whose width you scale by the percent:
+The bar lives in a UMG `UW_Xp_Hud` (never a Verse canvas — `ui`): a `float` field
+`XpProgress` (0..1) bound to the fill (`sys_canvas_cookbook` E), `LevelText` (`message`) and
+`LevelIcon` (`texture`) fields, and an `Anim_LevelUp` replayed by an int field.
 
 ```verse
-var LevelProgressBar : color_block = color_block{ DefaultColor := color{R := 1.0, G := 0.84, B := 0.0} }
-
 UpdateProgressBar(Percent : float) : void =
-    BarWidth := (Percent / 100.0) * 300.0
-    LevelProgressBar.SetDesiredSize(vector2{ X := BarWidth, Y := 15.0 })
+    if (Hud := MyHud?):
+        set Hud.XpProgress = Percent / 100.0
+        set Hud.LevelText = Message("LV {CurrentLevel}")
 ```
 
-Text + icon update via `text_block.SetText(Message(...))` and
-`texture_block.SetImage(...)`; the level name/icon come from the matched
-`player_level_threshold`. See `ui` for laying the HUD out.
+The level name/icon come from the matched `player_level_threshold`. On level-up set
+`LevelUpAnim` 0 then 1 to play the burst (`umg_animations`).
 
 ### Wiring (device → per-player manager)
 

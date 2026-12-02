@@ -11,19 +11,19 @@ metadata:
 
 Creative **input triggers** route hardware/keybinds to Verse **without** capturing
 the UI. Interactive menus use custom UI buttons instead — Verse UI Kit buttons
-in UMG (`verse_ui_kit`), or the chrome-less Verse `button` on a code-built
-canvas (`sys_custom_buttons`). Confirm
+or UMG Custom Buttons (`verse_ui_kit`, `sys_custom_buttons`); never a Verse
+canvas (`ui`). Confirm
 member names with `search_verse_digest`.
 
 ### Decision tree
 
-| Need | Approach | InputMode on canvas |
+| Need | Approach | InputMode of the widget |
 |------|----------|---------------------|
-| Click shop / collect / tabs | kit buttons on a UMG screen, or custom `button` on canvas (never `button_loud`) | `ui_input_mode.All` |
+| Click shop / collect / tabs | kit / Custom Buttons on a UMG screen (never `button_loud`) | `ui_input_mode.All` |
 | Move piece, hold-to-spawn, hotkey exit | `input_trigger_device` | HUD/board often `.None` |
 | World interact (enter station) | `button_device.InteractedWithEvent` | n/a |
 
-Never mix: do not expect UI buttons to work on a `.None` canvas, and do not
+Never mix: do not expect UI buttons to work on a `.None` widget, and do not
 expect input triggers to replace modal clicks.
 
 ### input_trigger_device pattern

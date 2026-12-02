@@ -122,8 +122,11 @@ runtime, often only when the level is big.
 
 - A display function whose only caller is a preview/test path leaves the
   real HUD at 0 — grep for a real gameplay caller of every `Update*`/`Show*`.
-- Verse `color_block` is a solid fill: it cannot fade, so a "vignette" or
-  gradient becomes an opaque panel. Use a texture or skip the effect.
+- UI built from a Verse canvas (`color_block`, `text_block`) can't fade or animate and
+  turns a "vignette" into an opaque panel. UI is UMG only (`ui`); fades and motion are
+  Widget Animations (`umg_animations`).
+- A UMG animation that "does nothing": the track has no property, keys are frame numbers,
+  or the hover brush is an animated material — `umg_animations` Symptom → cause.
 - Translucent 3D effects spawned near the camera wash the screen out — keep
   them short-lived or away from the camera.
 

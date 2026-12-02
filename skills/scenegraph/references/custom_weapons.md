@@ -1,5 +1,5 @@
 ---
-description: "Custom Scene Graph Armory weapons — Entity Prefab templates (AR/pistol/shotgun/SMG), fort_trace_weapon_component ranges (ShotAmmoCost 0 = no ammo), rarity, mesh/collision/pivot, skins as prefabs, upgrades from base values, and Verse grant/equip/clear/mutate/has by prefab type. Owned persist + collectible + canvas shop → verse sys_owned_weapons"
+description: "Custom Scene Graph Armory weapons — Entity Prefab templates (AR/pistol/shotgun/SMG), fort_trace_weapon_component ranges (ShotAmmoCost 0 = no ammo), rarity, mesh/collision/pivot, skins as prefabs, upgrades from base values, and Verse grant/equip/clear/mutate/has by prefab type. Owned persist + collectible + UMG shop → verse sys_owned_weapons"
 metadata:
   order: 7
   label: "Custom Armory weapons"
@@ -23,7 +23,7 @@ with `get_verse_api` / `search_verse_digest` before shipping.
 | Custom non-weapon item (pickup / icon / mesh) | `skill_read_subskill("scenegraph", "custom_items")` |
 | Something the player **holds** that is not a gun (torch, lantern, tool) — older-build `held_item_template` | `skill_read_subskill("scenegraph", "held_items")` |
 | Soft persist bags + Creative Item Granter | `skill_read_subskill("verse", "sys_inventory")` |
-| Owned guns (persist, load on join, collectible pickup, canvas shop, rejoin) | `skill_read_subskill("verse", "sys_owned_weapons")` |
+| Owned guns (persist, load on join, collectible pickup, UMG shop, rejoin) | `skill_read_subskill("verse", "sys_owned_weapons")` |
 | NPC combat / projectiles | Store `npc-ai` / `sys_npc_ai` |
 | Cosmetic weapon on NPC skeleton | `skill_read_subskill("animation", "npc_items")` |
 
@@ -502,7 +502,7 @@ Notes:
 | Need | Skill | Tools |
 |------|-------|-------|
 | This path | scenegraph `custom_weapons` | entity/prefab tools + Verse digests |
-| Persist / load / collectible / canvas shop / rejoin | verse `sys_owned_weapons` | — |
+| Persist / load / collectible / UMG shop / rejoin | verse `sys_owned_weapons` | — |
 | Custom non-weapon items | scenegraph `custom_items` | same |
 | Stock FN guns | scenegraph `itemization` | same |
 | Soft inventory / shops | verse `sys_inventory` / `sys_economy` | device wire / granter fields |

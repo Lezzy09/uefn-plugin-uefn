@@ -40,7 +40,7 @@ Use the real project mount from `get_project_info().content_root` — never inve
 
 ### Agent role
 
-- Prefer real `text_block` / UMG Text + messages over baking labels into
+- Prefer real UMG Text + messages over baking labels into
   textures when possible (cheaper to translate).
 - When asset L10N is required: create the mirrored path under `L10N/<lang>/`,
   keep Show Localized Content in mind when searching assets.

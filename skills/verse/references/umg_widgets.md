@@ -1,10 +1,10 @@
 ---
-description: "UMG User Widgets in UEFN — Epic's Verse UI Kit first, kit screens vs Verse canvas, creating UW_* widgets, Assets digest lookup, AddWidget/RemoveWidget, per-player traps, myths vs the live digest"
+description: "UMG User Widgets in UEFN — Epic's Verse UI Kit first, UMG only (never a Verse canvas), creating UW_* widgets, Assets digest lookup, AddWidget/RemoveWidget, per-player traps, myths vs the live digest"
 metadata:
   order: 60
   label: "UMG User Widgets — proper Verse usage"
   default_enabled: false
-  load_condition: "Creating or driving a UMG User Widget / Widget Blueprint from Verse — designer UI, Verse fields, or when deciding UMG vs canvas"
+  load_condition: "Creating or driving a UMG User Widget / Widget Blueprint from Verse — designer UI, Verse fields, or when tempted to build UI in Verse code"
 ---
 
 ## UMG User Widgets — proper Verse usage
@@ -23,7 +23,7 @@ Load the reference for the layer you are writing:
 | Brush, visibility, transform | `umg_style` |
 | Hierarchy | `umg_layout` |
 | UI materials | `umg_ui_materials` |
-| Highlight / loop keys | `umg_animations` |
+| Every animation (hover, press, pop, slide, loop) | `umg_animations` |
 | Fields | `umg_verse_fields` |
 | Clicks | `umg_verse_field_events` |
 | Bindings | `umg_view_bindings` |
@@ -31,15 +31,15 @@ Load the reference for the layer you are writing:
 | Nested widgets | `umg_compose` |
 | Finished builds | `umg_recipes` |
 
-### Kit screen vs Verse canvas
+### UMG only — never a Verse canvas
 
 | Choose | When |
 |--------|------|
 | **Kit screen `UW_*`** (`verse_ui_kit`) | Default for every menu, shop, settings, dialog, list, grid, HUD and toast |
 | **UMG with Custom Buttons** | The project has no Verse UI Kit yet — same rules, your own image slots |
-| **Verse canvas** (`ui`) | Only when the screen must be built in code: a data-sized cell board (`sys_minigame_overlay`) or a template pack's `*_canvas_builder` |
+| ~~Verse canvas~~ | **Never.** Boards are pre-placed UMG cell grids (`sys_minigame_overlay`); a template pack's `*_canvas_builder` is replaced by a `UW_` screen (`sys_hud_template`) |
 
-Every clickable is a custom button: a kit button, a UMG `CustomButton`, or (canvas only) the chrome-less Verse `button`. Never Loud/Quiet/Regular buttons. Repeating rows are one small row widget built on a kit button, repeated in the screen — never N unique hand-placed buttons.
+Every clickable is a custom button: a kit button or a UMG `CustomButton` (`sys_custom_buttons`). Never Loud/Quiet/Regular buttons. Repeating rows are one small row widget built on a kit button, repeated in the screen — never N unique hand-placed buttons.
 
 All of them end the same way: `GetPlayerUI[Player].AddWidget(...)` (the kit's `Helper.ShowFullScreen` does it for you).
 
@@ -86,7 +86,7 @@ HideFor(Player : player) : void =
         PlayerUI.RemoveWidget(Widget)
 ```
 
-You can also call `PlayerUI.AddWidget(Widget)` with the default slot. Wrapping the UMG widget in a Verse `canvas` is **optional** — only do it when you need Verse-side `canvas_slot` positioning on top of the UMG layout.
+You can also call `PlayerUI.AddWidget(Widget)` with the default slot. Never wrap the UMG widget in a Verse `canvas`; position it with its own anchors in the designer.
 
 ### Per-player trap
 
@@ -118,10 +118,10 @@ Agents keep meeting a "display UMG from Verse" snippet that is partly obsolete. 
 | "Verse cannot get a named button from a UMG widget" | **Obsolete.** Use **Verse field events** on the widget (`event()` fields bound to the Custom Button's `OnButtonClicked`; creatable by tool). |
 | A parent listens to a child widget's Verse event | **No.** Bind the child's inner native button (`ToggleButton1.Main_Button.OnButtonClicked`) to a shared int event on your screen (`verse_ui_kit` — Clicks). |
 | `Widget.OnCloseClicked.Subscribe(...)` on a UMG event field | **works** (returns a `cancelable`). **older builds: no `Subscribe`** — use the kit's `Helper.SubscribeToEvent`, or `Await` in a loop (`umg_verse_field_events`). |
-| Must wrap UMG in a Verse `canvas` to show it | **Optional.** `player_ui.AddWidget(Widget)` / `AddWidget(Widget, player_ui_slot{…})` is enough. |
-| `canvas.GetSlots()` / `canvas.SetSlot(...)` | **Do not exist.** Digest: `canvas` has `Slots` (init), `AddWidget(Slot)`, `RemoveWidget(Widget)` only. |
-| `SizeToContent` / `ZOrder` on `canvas_slot` | **Real** — both exist on `canvas_slot` in UnrealEngine digest. |
-| Verse can call UMG `PlayAnimation` by name | **Not exposed.** Key tracks with `add_animation_keys` and trigger them from a Verse field binding. |
+| Must wrap UMG in a Verse `canvas` to show it | **Never wrap.** `player_ui.AddWidget(Widget)` / `AddWidget(Widget, player_ui_slot{…})` is all it takes. |
+| Verse canvas for dynamic UI | **Never.** Fixed rows / cells with Visibility fields and paging (`sys_canvas_cookbook`). |
+| Verse can call UMG `PlayAnimation` by name | **Not exposed.** Key tracks with `add_animation_keys` and trigger them from a Verse field binding (`umg_animations`). |
+| Move UI with a Verse `Sleep` loop | **Never.** A Widget Animation played by a field. |
 | ScrollBox offset scrubbing from Verse | Limited — you can place scroll widgets; do not assume a Verse "set scroll offset" API without checking digests. |
 
 ### Folder layout

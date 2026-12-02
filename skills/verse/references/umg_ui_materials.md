@@ -35,6 +35,10 @@ World-mesh materials do not belong on a widget brush. Create the button fill wit
 5. One material instance per button color (`MI_UI_PlayButton_Battle_Fill` and siblings).
 6. Image `properties.brush_material` points at the instance.
 
+**Hover / pressed state brushes are static.** No `Time`, `Sine`, `Panner` or any time-driven node
+in a material used as a button state brush or hover image: it pulses forever and reads as the
+button bouncing in and out. All motion is a Widget Animation (`umg_animations`).
+
 Halftone stays hidden until hover. The highlight animation fades opacity (`umg_animations`). A Verse `material` field swaps the instance. A float or color field drives a parameter through `Conv_SetScalarParameter` or `Conv_SetVectorParameter`.
 
 `create_material` writes a base-color graph. Set the domain to UI before using it as a brush. The verified asset is a UI-domain unlit button-fill material on the `Fill_Image` of `umg_recipes` recipe 3.

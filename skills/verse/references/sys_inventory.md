@@ -16,7 +16,7 @@ level (`sys_architecture`, `sys_player_data`, `sys_economy`). Names are generic.
 
 **Player custom firearms** — prefab/grant API →
 `skill_read_subskill("scenegraph", "custom_weapons")`. Owned collectible +
-canvas shop + persist → `skill_read_subskill("verse", "sys_owned_weapons")`.
+shop + persist → `skill_read_subskill("verse", "sys_owned_weapons")`.
 **Custom non-weapon Scene Graph items** →
 `skill_read_subskill("scenegraph", "custom_items")`. This file is soft persist
 bags + Creative Item Granter — not Armory guns.
@@ -158,12 +158,12 @@ inventory_manager_device := class(creative_device):
 Reversing grants against an empty config list.
 
 **HUD guard:** `var HudAdded : logic = false` so Subscribe + InitializeAll do not
-stack two canvases.
+add the bag widget twice.
 
 ### Runtime manager
 
 `inventory_manager := class<unique>():` — holds `MyAgent`, config array,
-optional canvas, persistence manager. Public API: `AddItem`, `RemoveItem`,
+optional `UW_` bag widget (UMG, `sys_hud_template`), persistence manager. Public API: `AddItem`, `RemoveItem`,
 `GetQuantity`, `HasItem`, `ShowHUD` / `RemoveHud`. Add the field on
 `game_player_services` so it exists before any device's `OnPlayerJoined`.
 

@@ -1,5 +1,5 @@
 ---
-description: "Score keeping & leaderboards — persistent vs per-session scores, the reference-class trick for cheap updates, sorting without rebuilding arrays, per-player leaderboard canvases, rank rewards, and king of the hill"
+description: "Score keeping & leaderboards — persistent vs per-session scores, the reference-class trick for cheap updates, sorting without rebuilding arrays, per-player UMG leaderboard screens, rank rewards, and king of the hill"
 metadata:
   order: 22
   label: "Game systems — scoring & leaderboards"
@@ -111,20 +111,20 @@ on a timer. A sort that takes its rule as a comparator: `functions`.
 
 ### Displaying it per player
 
-Keep a `[agent]canvas` of who has the board open; rebuild each player's canvas on
-update (build text_blocks per row, hand them to a `*_canvas_builder`). Agent names
-can't be stringified — pass them as a `<localizes>` message:
+The board is a UMG screen (`UW_Score_Board`, never a Verse canvas — `ui`) with fixed rows:
+`Row<N>NameText`, `Row<N>KillsText` (`message`) and `IsRow<N>Visible` fields. Keep a
+`[player]UW_Score_Board` of who has it open and refill the row fields on update. Agent
+names can't be stringified — pass them as a `<localizes>` message:
 
 ```verse
 MessageAgent<localizes>(Agent : agent) : message = "{Agent}"
-PlayerNameText.SetText(MessageAgent(Entry.PlayerAgent))   # name
-KillText.SetText(Message("{Entry.Kills}"))                # numbers
+set Board.Row1NameText = MessageAgent(Entry.PlayerAgent)   # name
+set Board.Row1KillsText = Message("{Entry.Kills}")         # numbers
 ```
 
-Show/remove with the player's UI: `GetPlayerUI[Player]` →
-`PlayerUI.AddWidget(Canvas, player_ui_slot{InputMode := ui_input_mode.None})` /
-`RemoveWidget`. See the `ui` reference for canvas construction. Cap rows
-(`MaxEntries := 10`) so the board stays readable.
+Show with `PlayerUI.AddWidget(Board, player_ui_slot{InputMode := ui_input_mode.None})`,
+remove on close and leave (`sys_hud`). Cap rows (`MaxEntries := 10`); a rank change can
+replay a row-bump animation (`umg_animations`).
 
 ### Rank-based rewards
 

@@ -9,7 +9,7 @@ metadata:
 
 ## Epic Verse UI Kit — default for all UI
 
-The Verse UI Kit is Epic's set of UMG widgets plus small Verse classes. You build every screen in UMG from the kit's widgets and drive it from Verse. This page is Epic's own guidance for agents using the kit, with the Ducky tool for each step. The other UI subskills (`umg_*`, `ui`, the `sys_*` canvas files) follow it; where they differ, this page wins.
+The Verse UI Kit is Epic's set of UMG widgets plus small Verse classes. You build every screen in UMG from the kit's widgets and drive it from Verse. This page is Epic's own guidance for agents using the kit, with the Ducky tool for each step. The other UI subskills (`umg_*`, `ui`, the `sys_*` UI files) follow it; where they differ, this page wins. UI is never a Verse canvas (`ui`); motion is always Widget Animations (`umg_animations`).
 
 **The kit's assets win over this page.** People edit UMG by hand and kit updates change widgets. When an asset disagrees with this page, trust the asset and tell the user what differs. The kit ships its own `AGENTS.md` in its root folder — read it (`workspace_read_file`) when it is there; it is the newest copy of these rules. Don't edit it (kit updates replace it); project notes go in the project's own instructions.
 

@@ -27,7 +27,7 @@ Start by asking what moves. Then use the row's player and skill page.
 | Particles, trails, bursts | Niagara | VFX Spawner device / sequence track | Yes | `vfx`, `vfx-fx` |
 | Shape keys / morph targets | Blender shape keys → FBX with morphs | Baked into clips (curves) | Yes | `rigging` `bpy-shape-keys`, `modeling` `fbx_import_pipeline` |
 | Faces (MetaHuman) | MetaHuman Animator, Live Link Face, audio-driven | Sequence / character device | Yes | `metahuman` `animator_face` |
-| UI widgets | UMG widget animation tracks | Verse / widget events | Yes | tools `create_widget_animation`, `add_animation_keys`, `bind_widget_animation` |
+| UI widgets (hover, press, pop, slide) | UMG widget animation tracks — never Verse canvas or Sleep loops | Button View Events / a Verse field | Yes | `skill_read_subskill("verse", "umg_animations")` — tools `create_widget_animation`, `add_animation_keys`, `bind_widget_animation`, then its 4 checks |
 | Physics-driven props | Physics on Fortnite props | Simulation | Yes | `physics` |
 | Clips made in Blender | Blender actions → FBX | Any player above | Yes | `blender-animation`, `blender` `skeletal_export` |
 

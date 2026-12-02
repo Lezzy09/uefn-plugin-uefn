@@ -20,7 +20,7 @@ module/type names below are generic placeholders — name yours to fit your proj
 | Allowed at Verse root | Everything else |
 |----------------------|-----------------|
 | `module_declarations.verse` (optional; module blocks + `<public>` folder declarations) | One **system folder** per concern |
-| Tiny shared `helpers.verse` (optional) | Devices, managers, HUD builders, shops, … |
+| Tiny shared `helpers.verse` (optional) | Devices, managers, HUD drivers, shops, … |
 
 Canonical template folders (use these names when they fit):
 
@@ -30,7 +30,7 @@ Canonical template folders (use these names when they fit):
 | `Verse/NPCCore/` | prey/hunter registries, NPC spawn controller |
 | `Verse/Economy/` | currency / economy manager + device |
 | `Verse/Progression/` | XP / levels |
-| `Verse/Shop/` | shop device + canvas |
+| `Verse/Shop/` | shop device (its screen is a UMG `UW_` in `UI/Shop/`) |
 | `Verse/TimeTracker/` | playtime |
 | `Verse/MatchTimer/` | match / round timer |
 | `Verse/Tycoon/` | generators / tycoon |
@@ -81,7 +81,7 @@ Rules of thumb:
 | `/Verse.org/Simulation` | core sim, events, `Sleep`, `spawn` machinery |
 | `/Fortnite.com/Devices` | `creative_device`, `trigger_device`, granters, buttons |
 | `/Fortnite.com/Characters` | `fort_character`, elimination/damage events |
-| `/Fortnite.com/UI` + `/UnrealEngine.com/Temporary/UI` | canvas & widgets |
+| `/Fortnite.com/UI` + `/UnrealEngine.com/Temporary/UI` | `player_ui`, `AddWidget` / `RemoveWidget` for UMG `UW_` widgets (never Verse canvases) |
 | `/UnrealEngine.com/Temporary/SpatialMath` | `vector3`, `rotation`, `Distance` |
 | `/UnrealEngine.com/Marketplace` | entitlements, `MakePriceVBucks`, `BuyOffer`, `GrantEntitlement` (**not** island Coins; `/Fortnite.com/Marketplace` is deprecated aliases) |
 
@@ -196,6 +196,6 @@ first build (`devices`). Plain classes and helpers can move freely; rebuild afte
 ### File organization conventions
 
 - One system per folder, one `creative_device` subclass per gameplay concern.
-- Split UI construction into a `*_canvas` / `*_canvas_builder` file **in that same system folder**, separate from logic.
+- UI is never built in Verse: the screen is a UMG `UW_` (asset in `UI/<Category>/`), the system's Verse only shows it and sets its fields (`ui`).
 - Keep persistence types + the shared `weak_map` together in `PlayerCore` (or your player folder).
 - Put small reusable functions/wrappers in a shared `helpers.verse` at Verse root only when many systems need them — not every one-off utility.

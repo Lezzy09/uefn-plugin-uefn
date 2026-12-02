@@ -1,5 +1,5 @@
 ---
-description: "Per-player HUD management — the [agent]canvas widget map, add/remove/refresh, input modes, live text/image updates, and where to own HUD state"
+description: "Per-player HUD management — a [player]UW_ widget map, add/remove/refresh, input modes, live updates through Verse fields, showing to players already in, cleanup on leave; UMG only, never a Verse canvas"
 metadata:
   order: 30
   label: "Game systems — per-player HUD management"
@@ -9,120 +9,82 @@ metadata:
 
 ## Per-player HUD management
 
-**Epic's Verse UI Kit first** (`verse_ui_kit`): HUD elements are kit screens
-in UMG, one widget per player, `ui_input_mode.None` so they never steal input
-or block clicks; notices are kit toasts. The same per-player ownership rules
-below apply to them; the canvas code is the code-built fallback.
-
-UI is **per player** — each player has their own screen. Building the widget tree
-is in the `ui` reference; this is about **owning and updating** HUD across everyone
-in the match.
+HUDs are UMG widgets (`ui` — never a Verse canvas), one instance per player, updated by
+setting their Verse fields. Kit project: kit screens and kit toasts (`verse_ui_kit`).
 
 ### Get a player's UI
-
-`GetPlayerUI[]` is failable — always guard it:
 
 ```verse
 using { /UnrealEngine.com/Temporary/UI }
 using { /Verse.org/Simulation }
 
 if (Player := player[Agent], PlayerUI := GetPlayerUI[Player]):
-    PlayerUI.AddWidget(MyCanvas, player_ui_slot{ InputMode := ui_input_mode.None })
+    PlayerUI.AddWidget(Hud, player_ui_slot{ InputMode := ui_input_mode.None })
 ```
-
-Input modes decide whether the widget captures input:
 
 | `ui_input_mode` | Use |
 |-----------------|-----|
 | `.None` | pure HUD — never steals input (scoreboards, timers, bars) |
-| `.All` | interactive menus/buttons that need clicks |
-
-Default HUD to `.None`; only use `.All` for menus, and remove them when done so the
-player regains control.
+| `.All` | menus that need clicks; remove them when done |
 
 ### Track widgets per player
 
-Keep a map of who currently has a given widget so you can update or remove it later.
-This is the core HUD-management pattern:
-
 ```verse
-var PlayerCanvases : [agent]canvas = map{}
+var Huds : [player]UW_Match_Hud = map{}
 
-ShowFor<public>(Agent : agent) : void =
-    if (Player := player[Agent], PlayerUI := GetPlayerUI[Player]):
-        NewCanvas := BuildCanvas()
-        PlayerUI.AddWidget(NewCanvas, player_ui_slot{ InputMode := ui_input_mode.None })
-        if (set PlayerCanvases[Agent] = NewCanvas) {}
+ShowFor<public>(Player : player) : void =
+    if (not Huds[Player], PlayerUI := GetPlayerUI[Player]):
+        Hud := UW_Match_Hud{}
+        PlayerUI.AddWidget(Hud, player_ui_slot{ InputMode := ui_input_mode.None })
+        if (set Huds[Player] = Hud) {}
 
-RemoveFor<public>(Agent : agent) : void =
-    if (Player := player[Agent], PlayerUI := GetPlayerUI[Player], Old := PlayerCanvases[Agent]):
-        PlayerUI.RemoveWidget(Old)
-        var NewMap : [agent]canvas = map{}          # drop the entry
-        for (A -> C : PlayerCanvases, A <> Agent):
-            if (set NewMap[A] = C) {}
-        set PlayerCanvases = NewMap
+RemoveFor<public>(Player : player) : void =
+    if (PlayerUI := GetPlayerUI[Player], Hud := Huds[Player]):
+        PlayerUI.RemoveWidget(Hud)
+    var Kept : [player]UW_Match_Hud = map{}
+    for (P -> H : Huds, P <> Player):
+        if (set Kept[P] = H) {}
+    set Huds = Kept
 ```
 
-**Remove a player's widgets on leave** (subscribe to the player-removed event) or
-the map leaks and you leak references to their canvases.
+Remove on leave (player-removed event) or the map leaks. One shared instance shows the
+last writer's values to everyone.
 
-**UMG widgets (the default)** follow the same shape: a `[player]UW_MyHud` map, one
-widget instance per player created on join or first show, `set Widget.Field = …`
-when the value changes, `RemoveWidget` and drop the entry on leave. Recipe:
-`umg_verse_fields`. One shared widget instance shows the last writer's values to
-everyone.
+### Updating
 
-### Two ways to update: mutate vs rebuild
-
-| Update | How | Use when |
-|--------|-----|----------|
-| **Mutate the leaf** (preferred) | keep the `text_block`/`color_block` as a field and call `SetText` / `SetImage` / `SetDesiredSize` | value changed, layout didn't (scores, timers, bars) |
-| **Rebuild the canvas** | `RemoveWidget(Old)` → build new → `AddWidget` → store | the number/shape of rows changed (leaderboard rows) |
-
-Prefer mutation — it's cheaper and flicker-free:
+Set fields; the bindings and animations do the rest. Never remove and re-add a widget to
+refresh it.
 
 ```verse
-TimerText.SetText(Message("{Seconds}"))                 # live text
-ScoreText.SetText(Message("{Score}"))
-ProgressBar.SetDesiredSize(vector2{ X := Pct/100.0*300.0, Y := 15.0 })   # bar fill
-IconBlock.SetImage(NewTexture)                          # swap image
+if (Hud := Huds[Player]):
+    set Hud.TimerText = Message("{Seconds}")
+    set Hud.ScoreText = Message("{Score}")
+    set Hud.HealthPct = Pct                  # float bound to a bar (sys_canvas_cookbook E)
+    set Hud.ScoreBump = 0                    # replay a bump animation
+    set Hud.ScoreBump = 1
 ```
 
-Rebuild only when the structure changes (see `sys_scoring` for the leaderboard
-rebuild). To refresh **everyone**, iterate the map:
-
-```verse
-UpdateAll() : void =
-    for (Agent -> Canvas : PlayerCanvases):     # `_` is not a binding name (3514)
-        RefreshFor(Agent)
-```
+Refresh everyone: `for (P -> H : Huds): Sync(P, H)`. Only write a field when its shown value
+changes (a timer writes once per second, not per tick).
 
 ### Where HUD state lives
 
-- **Per-player HUD** (level bar, wallet, personal timer, inventory bag): own it in
-  that player's `<unique>` manager inside `game_player.Services` — invent layout
-  with **`sys_canvas_cookbook`**, copy ShowHUD from **`sys_hud_template`**.
-  Interactive shops/popups: **`sys_ui_menus`**.
-- **Shared/broadcast HUD** (a leaderboard everyone sees, a global round timer): own
-  a single manager with the `[agent]canvas` map and push updates to all viewers.
+- **Per-player HUD** (level bar, wallet, personal timer, bag): the player's manager in
+  `game_player.Services` owns the widget (`sys_hud_template`).
+- **Shared HUD** (round timer, leaderboard): one manager with the `[player]UW_` map pushes
+  the same values to every viewer.
 
-### Showing HUD to players already in
-
-When a HUD device starts, players may already be in the match — show to them too,
-not just future joiners:
+### Players already in
 
 ```verse
 OnBegin<override>()<suspends> : void =
-    Manager.SubscribePlayerConnected(OnPlayerJoined)     # future joiners
-    for (Agent : GetPlayspace().GetPlayers()):           # already-present
-        ShowFor(Agent)
+    Manager.SubscribePlayerConnected(OnPlayerJoined)
+    for (Player : GetPlayspace().GetPlayers()):
+        ShowFor(Player)
 ```
 
 ### Gotchas
 
-- `GetPlayerUI[]`, `player[Agent]`, and map reads are all failable — guard every
-  one.
-- Don't rebuild a whole canvas every frame; mutate the leaves.
-- Always `RemoveWidget` before dropping a stored canvas, and drop the map entry on
-  leave.
-- Use `.None` for HUD so you don't trap the player's input.
+- `GetPlayerUI[]`, `player[Agent]` and map reads are failable — guard each.
+- A new field is in Verse only after the Assets digest regenerates (build twice).
+- `.None` for HUD so input is never trapped.

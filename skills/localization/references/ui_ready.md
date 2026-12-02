@@ -4,7 +4,7 @@ metadata:
   order: 0
   label: "UI localization-ready"
   default_enabled: true
-  load_condition: "Making island UI, HUD, canvas, UMG, or device text localization-ready / localizable for Export Localization or PO gather"
+  load_condition: "Making island UI, HUD, UMG, or device text localization-ready / localizable for Export Localization or PO gather"
 ---
 
 ## UI and localizations READY
@@ -40,9 +40,9 @@ MessageAgent<localizes>(Agent : agent) : message = "{Agent}"
    `Message(BuiltEnglish)` / string concat into `{String}` compiles and
    displays, but yields weak or non-existent PO keys. Keep English literals in
    `<localizes>` definitions; pass dynamic values as parameters.
-5. **Verse canvas:** `text_block` + `SetText(NamedMessage)` (or a
-   parameterized `<localizes>`). Do not put English labels into
-   `texture_block` images when a text widget will do.
+5. **UMG `message` fields:** `set Widget.TitleText = NamedMessage` (or a
+   parameterized `<localizes>`). Never a Verse canvas. Do not put English labels
+   into images when a Text widget will do.
 6. **HUD devices:** `SetText` returns `void`, so it **cannot be chained** —
    two calls, or the one-shot `Show` overload that takes the message:
 
@@ -88,7 +88,7 @@ entries — declare `ShopTitle<localizes> : message = "Shop"` instead.
 |---------|------|
 | Effect table | `verse` / `effects` |
 | Verse UI Kit screens (default UI) | `verse` / `verse_ui_kit` |
-| Canvas + visibility | `verse` / `ui`, `sys_canvas_cookbook` |
+| UI rules (UMG only) | `verse` / `ui`, `sys_canvas_cookbook` |
 | ShowHUD | `verse` / `sys_hud_template` |
 | UMG fields | `verse` / `umg_verse_fields` |
 | Bindings / ToText | `verse` / `umg_view_bindings` |
@@ -106,7 +106,7 @@ entries — declare `ShopTitle<localizes> : message = "Shop"` instead.
 | Do not | Do instead |
 |--------|------------|
 | `SetText("Hello")` / raw `string` | Named `<localizes>` → `message` |
-| English in a UI texture for a label | `text_block` / UMG Text + message |
+| English in a UI texture for a label | UMG Text + message field |
 | Only `Message(ConcatenatedEnglish)` for all UI | Named literals + typed args |
 | Claiming MCP ran Export Localization | Guide the user through the menu |
 | Ducky `translate_ui_*` for island copy | This pack — island PO / L10N |

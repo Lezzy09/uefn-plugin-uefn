@@ -1,186 +1,87 @@
 ---
-description: "Custom buttons only, never button_loud/quiet/regular — chrome-less Verse button for code-built canvases (UMG screens use Verse UI Kit buttons): whole-card/row hit targets, hover + controller focus (SetFocus), locked-but-focusable cards, shared ui_buttons pattern"
+description: "Custom buttons only, never button_loud/quiet/regular — UMG Custom Button / Verse UI Kit button with an animated Image background, hover + gamepad focus animations (OnButtonHighlight → QueuePlayAnimation), press animation, clicks through one shared event field, locked-but-focusable cards, controller focus"
 metadata:
   order: 36
-  label: "Game systems — custom buttons & controller UI"
+  label: "Game systems — custom buttons & controller UI (UMG)"
   default_enabled: false
-  load_condition: "Building custom Verse UI buttons, whole-card/row click targets, hover chrome, gamepad/controller navigation, SetFocus, or ui_buttons.verse"
+  load_condition: "Building any clickable UI — buttons, whole-card/row click targets, hover and press animation, gamepad/controller focus, locked cards, click events to Verse"
 ---
 
 ## Custom buttons & controller UI
 
-**We always use custom buttons — never regular ones.** In UMG that is a Verse
-UI Kit button (`UW_Button_Basic`, … built on UEFN's Custom Button) — load
-`verse_ui_kit`; menus, shops and dialogs are kit screens first. This file is
-the same rule for a screen that must be built in Verse code: the clickable
-widget type is the chrome-less native `button` below. Layout still comes from
-`sys_canvas_cookbook`; open/close lifetime from `sys_ui_menus`.
-
-Never stock `button_loud` / `button_quiet` / `button_regular` — not even for a
-plain text CTA (use Recipe A). They carry Epic's preset chrome, look wrong next
-to custom UI, and teach nothing about hover/lock/selected skins.
-
-### What UI to make (exact type)
-
-Use a **chrome-less native** `/UnrealEngine.com/Temporary/UI` `button` whose
-`button_slot.Widget` is your painted card (overlay of `color_block` border/fill
-+ content). Skin is 100% Verse widgets — **not** a Widget Blueprint unless the
-project already has a real Assets-digest WBP class.
-
-```
-button
-  └─ button_slot
-       └─ overlay  (the card)
-            ├─ color_block  border
-            ├─ color_block  fill
-            └─ content OR centered text_block
-```
-
-Prefer a project shared module (e.g. `Content/Verse/ui_buttons.verse`) when
-present: factories like `MakeUiButton` / `MakeUiLabelButton` plus named style
-helpers. If missing, copy the pattern into the project (do not invent a second
-parallel API per screen).
-
-### Why this exists
-
-- Mouse clicks work on any `button`; **gamepad does not** until something is
-  focused via `player_ui.SetFocus`.
-- Epic forum “turn on Is Focusable on the WBP root” only applies when the
-  `button{}` wraps a **Widget Blueprint**. Pure Verse skins have no IsFocusable
-  flag — the native `button` itself is the focusable element.
-- Digest: `SetFocus` may be called **before** `AddWidget`; focus applies after
-  mount. Target must be focusable or the call is a no-op.
+Every clickable is a **UMG Custom Button** (`UIFrameworkCustomButtonWidget`) or a Verse UI
+Kit button built on it (`verse_ui_kit`). Never `LoudButton` / `QuietButton` /
+`RegularButton`, never a Verse `button` / `button_loud` / `button_quiet` /
+`button_regular` (no Verse canvas — `ui`).
 
 ### Recipe A — label button (text CTA)
 
-```verse
-using { /UnrealEngine.com/Temporary/UI }
-using { /Fortnite.com/UI }
-using { /Verse.org/Simulation }
-
-# Prefer MakeUiLabelButton(PrimaryStyle(), "CONFIRM") when a shared module exists.
-Ui := MakeUiLabelButton(PrimaryStyle(), "CONFIRM")
-if (set Owners[Ui.Btn] = Agent) {}
-Ui.Btn.OnClick().Subscribe(OnConfirmClicked)
-# put Ui.Btn into the canvas tree
+```
+CustomButton Play_Button             style states Normal/Hovered/Pressed = NoDraw
+  SizeBox Play_Size                  fixed width/height = the hit area
+    Overlay Play_Overlay
+      Image Play_Bg                  the visible background, HitTestInvisible, pivot 0.5
+      Text  Play_Label               localizable text, pivot 0.5
 ```
 
-### Recipe B — whole-card / whole-row button
+1. `build_widget_tree` the tree above (kit project: `UW_Button_Basic` and its named slots).
+2. Static brush on `Play_Bg` (texture or static material instance — never `Time` / `Sine`).
+3. `Anim_Hov_Play`: hover preset on `Play_Bg` and `Play_Label` (`umg_animations`).
+4. View Events: `OnButtonHighlight` → `QueuePlayAnimationForward(Anim_Hov_Play)`,
+   `OnButtonUnhighlight` → `QueuePlayAnimationReverse(Anim_Hov_Play)`. Highlight fires for
+   mouse hover **and** gamepad focus, so one animation covers both.
+5. Optional press: `Anim_Press_Play` (Translation.Y 0 → 3, Scale 1 → 0.96 over 0.09) on
+   `OnButtonPressed` forward / `OnButtonReleased` reverse.
+6. `bind_widget_event(Play_Button.OnButtonClicked → OnMenuClicked)`, an `event(int)` field.
 
-Paint content first, wrap with `MakeUiButton(Style, Content)`:
+### Recipe B — whole card / whole row
 
-```verse
-CardBody := stack_box:
-    Orientation := orientation.Vertical
-    Slots := array:
-        stack_box_slot{Widget := TitleTB}
-        stack_box_slot{Widget := SubTB}
-CardBtn := MakeUiButton(CardStyle(), CardBody)
-CardBtn.Btn.OnClick().Subscribe(OnCardClicked)
-# canvas_slot / stack_box_slot Widget := CardBtn.Btn
-```
+The Custom Button is the card: its content is the whole card (frame `Image`, icon, title,
+price). One small row widget (`UW_Shop_OfferRow`) repeated in the screen, never N unique
+hand-placed buttons. Hover animates the card frame and title; selected state is a
+`logic` field bound to a highlight `Image`'s Visibility.
 
-**Hit-overlay variant** (painted chrome underneath, transparent full-size
-`button` on top): keep visual `color_block`s as siblings;
-`button.SetWidget(button_slot{ Widget := color_block{ DefaultOpacity := 0.0, … } })`
-fills the region so the whole card/row is the click/focus target.
+### Clicks
 
-### Show path checklist (HARD — controller)
-
-Every interactive screen:
-
-1. Build canvas + buttons.
-2. **`PlayerUI.SetFocus(FirstMeaningfulBtn)`** — selected row/card if known,
-   else first button, else close/confirm.
-3. **`PlayerUI.AddWidget(Canvas, player_ui_slot{ InputMode := ui_input_mode.All })`**
-4. Subscribe `OnClick` (and map `button → agent` / index).
-5. On **every canvas rebuild** (filter change, soft-replace): SetFocus again
-   before AddWidget.
-6. Modal with **zero** focusable buttons → use `InputMode.None` (`.All` soft-locks
-   the gamepad). Never leave `.All` up after close.
+One shared `event(int)` per control group on the screen; each button sends its own number
+(1, 2, 3…). Verse:
 
 ```verse
-ShowMenu(Agent : agent) : void =
-    if (Player := player[Agent], PlayerUI := GetPlayerUI[Player]):
-        Hide(Agent)
-        Canvas := Builder.CreateCanvas()
-        PlayerUI.SetFocus(Builder.ConfirmBtn)   # BEFORE AddWidget
-        PlayerUI.AddWidget(Canvas, player_ui_slot{ InputMode := ui_input_mode.All })
+Sub := Menu.OnMenuClicked.Subscribe(OnMenuClicked)   # older builds: Await in a loop (umg_verse_field_events)
+
+OnMenuClicked(Index : int) : void =
+    case (Index):
+        1 => StartPractice()
+        2 => OpenShop()
+        _ => {}
 ```
 
-### Hover / focus visuals
+Nested child widget: bind its inner button (`Row1.Main_Button.OnButtonClicked`), never a
+child's own Verse event (`umg_compose`).
 
-Native `button` exposes:
+### Controller focus
 
-- `OnClick()`
-- `HighlightEvent()` / `UnhighlightEvent()` — fire for mouse hover **and**
-  gamepad focus
+Desired Focus Widget = the first meaningful button (Class Defaults), then
+`FocusWidgetForPlayer` after `AddWidget` and after every page / tab change
+(`umg_navigation`). Never override `IsFocusable` on UMG buttons (fails validation).
 
-Wire both to skin updates (`Hot = true/false` → `ApplyVisual`). Selected state
-is separate (`SetSelected(logic)`).
+**Locked cards stay focusable.** Show the lock with a `logic` field (lock icon Visibility,
+dimmed frame opacity), never disable the button — the D-pad would skip it.
 
-**Locked cards stay focusable.** Dim the fill (`SetOpacity(0.55)` literals) and
-swap to lock colours — do **NOT** call `Btn.SetEnabled(false)` (D-pad would skip
-them). When `Locked` and (`Hot` or `Selected`), still light the selection border
-so the player can see they are ON the locked card.
+### Do / don't
 
-### Selected / comparison traps (Verse)
-
-| Trap | Fix |
-|------|-----|
-| `SetSelected(A = B)` — `=` is `decides` | `var Flag : logic = false` then `if (A = B): set Flag = true` then `SetSelected(Flag)` |
-| Style factory as class field default | Divergent (3582) — use a **literal** `ui_btn_style{…}` default |
-| `FillOpacity : float` then `SetOpacity(Style.FillOpacity)` | Constrained 0..1 — pass **literals** only (`0.55`, `1.0`) |
-| `ConcatenateMaps` on `[button]T` | Key widens to `widget` — use `if (set Keep[B] = V) {}` |
-| Custom `float01` type alias for opacity | Incompatible with digest constraint — don't |
-
-### Button maps
-
-```verse
-var Owners : [button]agent = map{}
-var SelectButtons : [button]int = map{}
-
-if (set Owners[Ui.Btn] = Agent) {}
-if (set SelectButtons[Ui.Btn] = Index) {}
-
-OnClicked(WM : widget_message) : void =
-    if (Btn := button[WM.Source], Agent := Owners[Btn], Idx := SelectButtons[Btn]):
-        Handle(Agent, Idx)
-```
-
-### UMG screens (the default)
-
-A UMG screen does not need this file: its buttons are kit buttons, clicks are
-one shared int event bound to each child's inner Custom Button, focus is the
-screen's Desired Focus Widget plus `Helper.FocusWidgetForPlayer` after it is on
-screen, and Back closes through `UW_Shared_CloseButton` (`verse_ui_kit`). Do not
-wrap kit widgets in a Verse `button`, and never override `IsFocusable` on UMG
-buttons (fails asset validation). Types must exist in the Assets digest — never
-invent `WB_*` / `UW_*` classes.
-
-### Do / don’t
-
-| Do | Don’t |
-|----|--------|
-| Native `button` + painted `button_slot` content | Nested “select” mini-buttons under a card |
-| `SetFocus` before every interactive `AddWidget` | Assume first button auto-focuses on gamepad |
-| `HighlightEvent` for hover + controller | Mouse-only hover hacks |
-| Locked = dim chrome, still focusable | `SetEnabled(false)` on locked cards |
-| Opacity literals | `float` fields into `SetOpacity` |
-| `if (set Map[Btn] = …)` for `[button]` maps | `ConcatenateMaps` that widens to `[widget]` |
-| One shared button helper module | One-off button classes per screen |
-| Custom `button` (or a kit button in UMG) | Stock `button_loud` / `button_quiet` / `button_regular` |
-
-### Codegen (if the project generates Verse UI)
-
-Generated modal show wrappers should emit
-`PlayerUI.SetFocus(Builder.<FirstBtn>)` before `AddWidget` when a button is
-bound; buttonless modals should use `InputMode.None`. Keep a small assert in
-your codegen tests if you have them.
+| Do | Don't |
+|----|-------|
+| Custom Button / kit button, style NoDraw, animated `Image` background | Loud / Quiet / Regular, Verse `button` |
+| Static hover brush; motion in `Anim_Hov_*` | `Time` / `Sine` material in the Hovered brush |
+| One hover animation per button, forward/reverse on highlight | A looping hover animation |
+| One `event(int)` per group | One event field per button |
+| Locked = visual field, still focusable | Disabled locked cards |
+| Edit button events with the pin rules in project memory `mvvm-editing-limits` | Renaming the Widget Blueprint |
 
 ### Related
 
-- Layouts: `sys_canvas_cookbook`
-- Modal lifetime / `.All`: `sys_ui_menus` (read this file first for the button type)
-- HUD (non-interactive): `sys_hud_template` + `InputMode.None`
-- UMG path (default): `verse_ui_kit` → `umg_widgets` / `umg_verse_field_events`
+- Motion → `umg_animations`
+- Menus, Back, close → `sys_ui_menus`
+- Click fields → `umg_verse_field_events`
+- Kit buttons → `verse_ui_kit`

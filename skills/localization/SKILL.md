@@ -79,8 +79,8 @@ This pack owns the Epic pipeline + readiness checklist. Code recipes live in
 | `<localizes>` effect | `skill_read_subskill("verse", "effects")` |
 | HUD message devices | `skill_read_subskill("verse", "devices")` |
 | Verse UI Kit screens (default UI) | `skill_read_subskill("verse", "verse_ui_kit")` |
-| Canvas `text_block` | `skill_read_subskill("verse", "ui")` |
-| Canvas visibility + Message rule | `skill_read_subskill("verse", "sys_canvas_cookbook")` |
+| UI is UMG only (no Verse canvas) | `skill_read_subskill("verse", "ui")` |
+| Screen layouts + fields | `skill_read_subskill("verse", "sys_canvas_cookbook")` |
 | ShowHUD template | `skill_read_subskill("verse", "sys_hud_template")` |
 | UMG `message` fields | `skill_read_subskill("verse", "umg_verse_fields")` |
 | View Bindings / ToText | `skill_read_subskill("verse", "umg_view_bindings")` |

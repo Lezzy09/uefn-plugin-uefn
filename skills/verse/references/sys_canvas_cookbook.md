@@ -1,259 +1,109 @@
 ---
-description: "Verse canvas cookbook (code-built fallback to Epic's Verse UI Kit) — shop, inventory, HUD, modal, grid compositions that show visually, custom buttons only, visibility checklist, drive from any Services manager"
+description: "UI cookbook — UMG trees for shop, inventory, HUD corner, modal, tabs, progress bar and item grid, each with its fields and animations; replaces the old Verse canvas cookbook (Verse canvases are never used)"
 metadata:
   order: 35
-  label: "UI — invent any canvas (shops, inventory, HUD, menus)"
+  label: "UI cookbook — UMG compositions (no Verse canvas)"
   default_enabled: false
-  load_condition: "Creating any Verse canvas UI — shop, inventory, HUD, modal menu, tabbed panel, item grid, progress bar, or dynamic cell board that must show on screen"
+  load_condition: "Inventing any screen — shop, inventory, HUD, modal, tabs, item grid, progress bar, board — or meeting old *_canvas_builder code"
 ---
 
-## Canvas cookbook — invent any UI that shows
+## UI cookbook — UMG compositions
 
-**Epic's Verse UI Kit comes first** (`verse_ui_kit`): shops, inventories,
-settings, dialogs, lists, grids, HUDs and toasts are kit screens in UMG. Use this
-cookbook only when the screen must be built in Verse code — a data-sized cell
-board, a template pack's `*_canvas_builder`, or a project with no kit and no
-UMG. The kit's rules still apply: custom buttons only (`sys_custom_buttons`),
-focus on open, Back closes, localizable text, safe zone. So do the design
-rules in `ui_design`: write the direction first, put one shared set of `color`
-constants and spacing steps in the builder, and run its checklist.
+**No Verse canvas, ever** (`ui`). Each composition below is a Widget Blueprint tree for
+`build_widget_tree`, the Verse fields Verse sets, and the animations that make it feel
+alive. Kit project: use the kit composite first (`verse_ui_kit`) and only borrow the
+fields and animations from here. Design direction and checklist: `ui_design`.
 
-Use this when building on-screen Verse UI in code — shops,
-inventory, wallets, XP, collect popups, tabs, minigame boards. Pair with
-`ui` (primitives), `sys_hud_template` (manager + builder + ShowHUD), and
-`sys_ui_menus` (interactive `.All`). Names are generic.
+### Universal recipe
 
-### Universal recipe (never skip steps)
-
-```
-1. Manager (class<unique>) owns leaf widgets as var fields
-2. *_canvas_builder.SetUIElements(leaves) then CreateCanvas()  # layout only
-3. if (Player := player[Agent], PlayerUI := GetPlayerUI[Player]):
-       PlayerUI.AddWidget(Canvas, player_ui_slot{ InputMode := … })
-4. After every data change: mutate leaves (SetText / SetImage / SetDesiredSize)
-5. Hide: PlayerUI.RemoveWidget(Canvas)
-```
+1. `build_widget_tree` the `UW_<Category>_<Name>` (root `CanvasPanel Root_Canvas`, `SafeZone` under it — `umg_layout`).
+2. `add_verse_field` for every value Verse changes; `bind_verse_field` to the widget property.
+3. `create_widget_animation` + `add_animation_keys` for open, hover, press and value bumps (`umg_animations`), then prove they play.
+4. Buttons: Custom Buttons / kit buttons, `OnButtonClicked` → one `event` field (`sys_custom_buttons`).
+5. Verse build, then the type is in the Assets digest; show it with `AddWidget` (`sys_hud_template`, `sys_ui_menus`).
 
 | Mode | Use |
 |------|-----|
-| `ui_input_mode.None` | Passive HUD, overlay board (input from Creative devices) |
-| `ui_input_mode.All` | Shop / inventory / collect popups that need clicks |
+| `ui_input_mode.None` | HUD, board with Creative-device input |
+| `ui_input_mode.All` | Anything clickable; remove on close |
 
-### Visibility checklist (if it does not show, check these)
-
-1. Leaves are the **same instances** the builder places (pass via `SetUIElements`)
-2. `GetPlayerUI[Player]` succeeded (guard in `if`)
-3. `AddWidget` was called with a `player_ui_slot`
-4. Every visual leaf has **non-zero** `DefaultDesiredSize` (e.g. `60.0`, not `0.0`)
-5. Text uses `Message<localizes>(…)` / `SetText(Message(…))` — not a raw `string`
-6. Root `canvas_slot` has full-screen anchors `0→1`, then place content with
-   overlay alignment + `Padding` (or sub-anchors)
-7. Floats everywhere (`400.0`, not `400`)
-8. Slot types match containers (`canvas_slot` / `overlay_slot` / `stack_box_slot`)
-
-### Drive from any Service
-
-After economy / inventory / progression changes:
-
-```verse
-if (GP := Manager.GetGamePlayer(Agent)?):
-    GP.Services.EconomyManager.AddCurrency("Coins", 10)
-    GP.Services.EconomyManager.UpdateWalletUI()   # mutates leaves
-# shop device owns its own canvas — call its SyncShopUI() the same way
-```
-
-Same pattern for `InventoryManager`, `ProgressionManager`, or a shop
-`ui_menu_controller` on a device.
-
-### Mutate vs rebuild
-
-| Situation | Action |
-|-----------|--------|
-| Number / icon / bar width changed | Mutate leaf (`SetText`, `SetImage`, `SetDesiredSize`) |
-| Row/slot count changed | Rebuild list section or whole canvas, then `AddWidget` again |
-| Minigame / dynamic cells | `AddWidget` / `RemoveWidget` individual cells on the live canvas |
-
----
-
-## Composition catalog
-
-All trees sit inside a full-screen root:
-
-```verse
-canvas_slot:
-    Anchors := anchors:
-        Minimum := vector2{X := 0.0, Y := 0.0}
-        Maximum := vector2{X := 1.0, Y := 1.0}
-    Widget := overlay:   # or stack_box — place children here
-        Slots := array:
-            …
-```
-
-### A. Corner / edge HUD cluster
-
-```verse
-overlay_slot:
-    HorizontalAlignment := horizontal_alignment.Right
-    VerticalAlignment := vertical_alignment.Bottom
-    Padding := margin{ Bottom := 50.0, Right := 20.0 }
-    Widget := stack_box:
-        Orientation := orientation.Vertical
-        Slots := array:   # one stack_box_slot per currency/stat row
-            …
-```
-
-### B. Panel (background + content)
-
-```verse
-overlay:
-    Slots := array:
-        overlay_slot:
-            HorizontalAlignment := horizontal_alignment.Fill
-            VerticalAlignment := vertical_alignment.Fill
-            Widget := PanelBackground   # texture_block or color_block with size
-        overlay_slot:
-            HorizontalAlignment := horizontal_alignment.Fill
-            VerticalAlignment := vertical_alignment.Fill
-            Widget := stack_box:        # title, rows, buttons
-                Orientation := orientation.Vertical
-                Slots := array:
-                    …
-```
-
-### C. Horizontal currency / stat row (wallet-style)
-
-```verse
-stack_box:
-    Orientation := orientation.Horizontal
-    Slots := array:
-        stack_box_slot:
-            Widget := IconBlock
-            Padding := margin{ Right := 5.0 }
-        stack_box_slot:
-            Widget := AmountText
-```
-
-Loop configs → build one row widget per currency → vertical `stack_box` of rows.
-
-### D. Vertical list of shop / inventory lines
-
-Each row = horizontal `stack_box`: icon + name + price/qty + optional buy button
-(chrome-less `button` from `sys_custom_buttons` — or make the whole row the button).
-
-```verse
-stack_box_slot:
-    Widget := stack_box:
-        Orientation := orientation.Horizontal
-        Slots := array:
-            stack_box_slot{ Widget := ItemIcon }
-            stack_box_slot{ Widget := ItemNameText }
-            stack_box_slot{ Widget := PriceText }
-            stack_box_slot{ Widget := BuyUi.Btn }   # MakeUiLabelButton — interactive only if InputMode.All
-```
-
-### E. Item slot grid (rows × columns)
-
-Nested loops: outer vertical `stack_box` of rows; each row a horizontal
-`stack_box` of cell overlays (icon + qty text). Store leaf arrays
-`[]texture_block` / `[]text_block` indexed like the grid so sync can update one slot.
-
-### F. Progress bar
-
-```verse
-overlay:
-    Slots := array:
-        overlay_slot:
-            HorizontalAlignment := horizontal_alignment.Fill
-            Widget := BarBackground    # color_block full max width
-        overlay_slot:
-            HorizontalAlignment := horizontal_alignment.Left
-            Widget := BarFill          # color_block; SetDesiredSize X by percent
-```
-
-`BarFill.SetDesiredSize(vector2{ X := (Pct / 100.0) * MaxWidth, Y := 15.0 })`
-
-### G. Tab header + content
-
-Horizontal `stack_box` of tab buttons (chrome-less `button`, `sys_custom_buttons`;
-selected tab via `SetSelected`); one content `overlay` below.
-On tab click: hide/show content stacks or swap text/rebuild content children.
-Keep `InputMode := .All`.
-
-### H. Modal (dim + centered panel)
-
-```verse
-overlay:
-    Slots := array:
-        overlay_slot:   # full dim
-            HorizontalAlignment := horizontal_alignment.Fill
-            VerticalAlignment := vertical_alignment.Fill
-            Widget := DimBlock   # color_block dark, large size
-        overlay_slot:   # center panel
-            HorizontalAlignment := horizontal_alignment.Center
-            VerticalAlignment := vertical_alignment.Center
-            Widget := PanelOverlay   # title + body + Confirm/Cancel buttons
-```
-
-`AddWidget(..., player_ui_slot{ InputMode := ui_input_mode.All })`. Full open/close
-in `sys_ui_menus`.
-
-### I. Dynamic cell board (minigame / live grid)
-
-1. Create empty `canvas`, `AddWidget` once with `.None` (or `.All` if needed).
-2. For each cell: `MyCanvas.AddWidget(canvas_slot{ Anchors := CellAnchors, Widget := color_block{…} })`.
-3. On change: `RemoveWidget` old cell widgets, add new ones — or mutate
-   `SetColor` / size if the digest supports it on your leaf type.
-4. Map grid (Col, Row) → normalized `anchors` rects inside a board region.
-
-Details in `sys_minigame_overlay`.
-
----
-
-## Shop canvas (driven by EconomyManager)
-
-Leaves on a shop device or `ui_menu_controller`: title text, per-offer icon/name/price
-texts, buy buttons. Builder lays vertical list (composition D) inside a panel (B).
-Show with `.All`. On buy click:
-
-```verse
-if (GP := PlayerManager.GetGamePlayer(Agent)?):
-    if (GP.Services.EconomyManager.HasCurrency(Name, Price)?):  # or GetCurrency >=
-        GP.Services.EconomyManager.RemoveCurrency(Name, Price)
-        ItemGranter.GrantItem(Agent)
-        SyncShopUI()
-```
-
-`HasCurrency` / button click payload names are as shown — re-check only if the error list flags one.
-
-## Inventory canvas (driven by InventoryManager)
-
-Leaves: slot icons + quantity texts (grid E or list D). Show with `.None` for
-passive bag HUD, or `.All` if slots are clickable. After `AddItem` / `RemoveItem`:
-
-```verse
-GP.Services.InventoryManager.UpdateInventoryUI()  # SetText qty, SetImage icons
-```
-
-## Localized text
-
-```verse
-Message<localizes>(String : string) : message = "{String}"
-TitleText.SetText(Message("SHOP"))
-QtyText.SetText(Message("{Count}"))
-```
-
-## File split
+### A. Corner HUD cluster (wallet, XP)
 
 ```
-your_feature/
-  your_manager.verse          # owns leaves + Show/Sync
-  your_feature_canvas.verse   # *_canvas_builder only
+CanvasPanel Root_Canvas
+  SafeZone Root_Safe                      stretch full
+    StackBox Wallet_Stack                 anchor bottom-right, vertical
+      Overlay Coins_Row > Image Coins_Icon, Text Coins_Text
+      Overlay Gems_Row  > Image Gems_Icon,  Text Gems_Text
 ```
 
-## Related skills
+Fields: `CoinsText`, `GemsText` (`message`). Animation `Anim_CoinBump` on `Coins_Text`
+(Scale 1 → 1.25 @0.08 → 1 @0.2) replayed by an int field `CoinBump` (0 then 1).
 
-- Primitives / slot rules → `ui`
-- Manager ShowHUD recipe → `sys_hud_template`
-- Modals / buttons → `sys_ui_menus`
-- Keybinds without UI capture → `sys_input_devices`
-- Overlay / grid minigame → `sys_minigame_overlay`
+### B. Modal (dim + panel)
+
+```
+CanvasPanel Root_Canvas
+  Image Dim_Image                          stretch full, black 0.6 alpha
+  Overlay Panel_Overlay                    centre anchor
+    Image Panel_Bg
+    StackBox Panel_Stack (vertical) > Text Title_Text, Text Body_Text, StackBox Actions_Stack
+      CustomButton Confirm_Button, CustomButton Cancel_Button
+```
+
+Fields: `TitleText`, `BodyText`, `PopupState` (float), `OnChoice` (`event(int)`: 1 confirm,
+2 cancel). Animations: `Anim_PopIn` on `Panel_Overlay` (pop-in preset), `Anim_DimIn` on
+`Dim_Image` (Opacity 0 → 1 @0.15), both played by `PopupState`.
+
+### C. Shop / inventory list
+
+Fixed rows, never built per item. `UW_Shop_OfferRow` (one Custom Button with icon, name,
+price) placed N times in a `StackBox`. Screen fields per row (`Row1TitleText`,
+`Row1PriceText`, `Row1Icon`, `IsRow1Visible`) and one `OnRowClicked(int)`. More items than
+rows → paging (`umg_recipes` 4). Row hover: small-button hover preset on the row's content.
+
+### D. Item slot grid
+
+`UniformGridPanel Slots_Grid` with R × C pre-placed `UW_Inv_Slot` widgets (icon + qty).
+Screen fields `Slot<N>Icon` (texture), `Slot<N>QtyText`, `IsSlot<N>Filled` → Visibility.
+Generate the fields and bindings for all N in one `execute_tool_script`, not one call each.
+
+### E. Progress bar
+
+```
+Overlay Bar_Overlay
+  Image Bar_Bg
+  Image Bar_Fill                            material with a Fill scalar (umg_ui_materials)
+```
+
+Field `XpProgress` (float 0..1) bound through `Conv_SetScalarParameter` to `Fill`. No material?
+Bind it to `Bar_Fill` RenderTransform Scale.X with pivot (0, 0.5).
+
+### F. Tabs
+
+`StackBox Tab_Stack` of Custom Buttons + a `WidgetSwitcher Page_Switcher`. Fields `ActiveTab`
+(int) bound to the switcher's `ActiveWidgetIndex`, `TabAnim` (int, 0 then 1) plays
+`Anim_TabIn` (tab-change preset). Each tab button gets the hover preset and `OnButtonClicked`
+→ `OnTabClicked(int)`.
+
+### G. Toast / banner
+
+`Overlay Toast_Overlay` top-centre with `Text Toast_Text`. Fields `ToastText`,
+`ToastState` (float). `Anim_Toast`: Translation.Y -80 → 6 @0.2 → 0 @0.3, Opacity 0 → 1 @0.15;
+Verse sets 1.0, sleeps, sets 2.0 to reverse. Kit project: the kit toast instead.
+
+### If it does not show
+
+1. The widget class is in the Assets digest and the instance is per player.
+2. `GetPlayerUI[Player]` succeeded and `AddWidget` ran.
+3. The root is visible: no animation leaves it at opacity 0 or scale 0 when it never plays.
+4. The field you set is bound (`list_widget_bindings`) and the default isn't hiding the part.
+5. `.All` menus: Desired Focus Widget set, so gamepad works (`umg_navigation`).
+
+### Related
+
+- Show / update per player → `sys_hud_template`, `sys_hud`
+- Menus, Back, close → `sys_ui_menus`
+- Buttons → `sys_custom_buttons`
+- Animations → `umg_animations`
+- Board games on screen → `sys_minigame_overlay`

@@ -275,7 +275,7 @@ free-text hunts, `list_verse_modules` for the module map.
   pistol / shotgun / SMG) with `fort_trace_weapon_component` — mesh swap,
   tuning (`ShotAmmoCost` 0 = no ammo), skins as extra prefabs, and Verse
   grant/equip/clear/mutate by prefab type: `custom_weapons`. Owned persist +
-  load on join + `collectible_object_device` pickup + canvas shop: verse
+  load on join + `collectible_object_device` pickup + UMG shop: verse
   `sys_owned_weapons`. `EP_*` from another folder needs the prefab folder
   declared `<public>` (Script error 3593); Item Granter / Spawner / Save Point
   do not handle custom prefabs.

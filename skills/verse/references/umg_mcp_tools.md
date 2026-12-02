@@ -62,7 +62,7 @@ Follow `verse_ui_kit` for what to build; this is the tool order.
 3. Look before you change: `get_widget_blueprint_info`, `list_verse_fields`, `list_widget_bindings` on every widget you will touch; `get_referencers` before editing a kit widget (ask the user first).
 4. `list_widget_classes` (kit widgets come back as `UW_*_C` paths).
 5. `build_widget_tree` (`verse_ui_kit` / `umg_recipes`). Folder `""` pins `{content_root}/UI`. Never invent `/Game/UI`; never build inside the kit folder.
-6. `create_widget_animation` + `add_animation_keys` (your widgets only).
+6. `create_widget_animation` + `add_animation_keys` (your widgets only), presets and rules from `umg_animations`; then its four checks (log, track names, scrub, data). Compile and validate passing do not prove an animation moves.
 7. `add_verse_field` + `bind_verse_field` + `bind_widget_event` (kit: one shared int event per control group, bound to each child's inner button).
 8. Localizable text and Desired Focus with `set_widget_property` (`verse_ui_kit` — Editor steps).
 9. `get_widget_blueprint_info` must show anchors, `z_order`, key counts, and `view_bindings.binding_count`.
@@ -103,7 +103,7 @@ Epic's own tools, when you call them through `unreal__call_tool`:
 
 ### Runtime is still Verse
 
-MCP tools edit **assets**. Showing UI in-game is always:
+MCP tools edit **assets**. Never build UI from Verse (`ui`). Showing UI in-game is always:
 
 `GetPlayerUI[Player].AddWidget(MyUW, player_ui_slot{…})`
 

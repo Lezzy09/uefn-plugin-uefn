@@ -1,10 +1,10 @@
 ---
-description: "Owned custom firearms — persist on the shared player table, one WeaponId → prefab registry, public prefab folder (E3593), fresh grant + parent/equip, collectible_object_device pickup, canvas shop, rejoin, no Save Point; one sequence"
+description: "Owned custom firearms — persist on the shared player table, one WeaponId → prefab registry, public prefab folder (E3593), fresh grant + parent/equip, collectible_object_device pickup, UMG shop, rejoin, no Save Point; one sequence"
 metadata:
   order: 33
-  label: "Game systems — owned custom weapons (persist + collectible + canvas shop)"
+  label: "Game systems — owned custom weapons (persist + collectible + UMG shop)"
   default_enabled: false
-  load_condition: "Custom player weapons that save, load on join, collect via collectible_object_device, canvas-shop, upgrade, restore on rejoin, or pick up a collectible and shoot; constructing EP_* from another Verse folder (Script error 3593); Save Point device with custom weapons"
+  load_condition: "Custom player weapons that save, load on join, collect via collectible_object_device, shop UI, upgrade, restore on rejoin, or pick up a collectible and shoot; constructing EP_* from another Verse folder (Script error 3593); Save Point device with custom weapons"
 ---
 
 ## Owned custom weapons — one loop
@@ -13,8 +13,8 @@ Prefab authoring (template, mesh, pivot, `fort_trace_weapon_component` ranges):
 `skill_read_subskill("scenegraph", "custom_weapons")`. Do not re-author the gun
 here. **This file is the save → registry → grant loop** — copy the Verse below.
 
-Canvas chrome: `sys_canvas_cookbook` + `sys_custom_buttons` + `sys_ui_menus`
-(`.All`). Wallet spend: `sys_economy`. Persist store: `persistence`.
+Shop UI (UMG, never a Verse canvas): `sys_canvas_cookbook` + `sys_custom_buttons` +
+`sys_ui_menus` (`.All`). Wallet spend: `sys_economy`. Persist store: `persistence`.
 
 Soft `ItemId` bags → `sys_inventory`. Stock Fortnite guns → `itemization`.
 Non-weapon items → `custom_items`.
@@ -299,11 +299,11 @@ A Collectible already taken **this session** will not fire again. Test in a
 
 Upgrade is persist int++ then a **fresh** grant, not mutate-held.
 
-### Canvas shop
+### Shop screen (UMG)
 
-Open with `ui_input_mode.All` (`sys_ui_menus`). Layout from
-`sys_canvas_cookbook`; clicks from `sys_custom_buttons`. **Read persist** to
-draw rows. Mutate leaves; rebuild only when row count changes
+Open with `ui_input_mode.All` (`sys_ui_menus`). Fixed offer rows from
+`sys_canvas_cookbook` C; clicks from `sys_custom_buttons`. **Read persist** to
+fill the row fields (owned / price / level); `Sync()` after every buy
 (`sys_hud_template`).
 
 | Mode | Persist | Click |
@@ -359,4 +359,4 @@ grant (same `AddOwnedGun` sequence). Stat ranges live in `custom_weapons`.
 | Folder modules / `module_declarations.verse` | `modules`; error codes `compile_errors` |
 | Spend | `sys_economy` |
 | Island hotbar config | islandsettings `recipes` |
-| Canvas / buttons / `.All` | `sys_canvas_cookbook`, `sys_custom_buttons`, `sys_ui_menus` |
+| Shop UI / buttons / `.All` | `sys_canvas_cookbook`, `sys_custom_buttons`, `sys_ui_menus` |

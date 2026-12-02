@@ -35,19 +35,20 @@ Structure verified live — names here follow the kit's naming:
 ```
 CanvasPanel Root_Canvas
   Overlay Menu_Overlay      anchors 0.5,0.5  offsets ±220 x ±70  z_order 10
-    Image Fill_Image        brush_material = UI-domain unlit material instance
-    CustomButton Play_Button
-      Text Play_Text        label (UEFN_TextBlock_C, localizable text)
+    CustomButton Play_Button  style states NoDraw
+      Overlay Play_Overlay
+        Image Play_Bg       static texture / static UI material instance, pivot 0.5
+        Text Play_Text      label (UEFN_TextBlock_C, localizable text), pivot 0.5
   UW_Shared_CloseButton Close   (kit) — or a CustomButton Close_Button without the kit
 ```
 
-- `Anim_Highlight` on `Fill_Image`, Opacity, keys at 0 (0.45) and 0.35 (1).
-- `Anim_Loop` on `Fill_Image`, Transform `ScaleX` and `ScaleY`, keys at 0 (1), 0.4 (1.06), 0.8 (1).
-- `add_verse_field` `IsIntroActive` type `logic` (the tool stores `bool`). Bind to `Fill_Image.RenderOpacity` when the intro should fade the fill.
+- `Anim_Hov_Play`: hover preset from `umg_animations` on `Play_Bg` (scale + shear) and `Play_Text` (lift + tilt), played forward on `OnButtonHighlight`, reverse on `OnButtonUnhighlight`.
+- `Anim_PopIn` on `Menu_Overlay` (pop-in preset), played by a `PopupState` float field defaulting to 1.0.
+- Prove both play (`umg_animations` — Prove it plays) before wiring Verse.
 - `add_verse_field` `OnPlayClicked` and `OnCloseClicked`, type `event`. `bind_widget_event` `Play_Button` `OnButtonClicked` → `OnPlayClicked`. With the kit close button, bind both of its inner buttons to `OnCloseClicked` (`verse_ui_kit` — Input). Check `compiled`.
 - Desired Focus Widget = `Play_Button` (`umg_navigation`).
 - Verse: with the kit, `Helper.SubscribeToEvent(Player, Widget.OnPlayClicked, OnPlayClicked)`; without it now, `Sub := Widget.OnPlayClicked.Subscribe(OnPlayClicked)` (cancel on close); on older builds, where event fields have no `Subscribe`, `loop: Widget.OnPlayClicked.Await()` in one spawned watcher per widget (`umg_verse_field_events`).
-- Highlight graph: `umg_animations`. Device: `umg_widget` template. Volume opens it. Add with `ui_input_mode.All`, then focus. Remove on Back and on leave.
+- Hover graph and pins: `umg_animations`, `sys_custom_buttons`. Device: `umg_widget` template. Volume opens it. Add with `ui_input_mode.All`, then focus. Remove on Back and on leave.
 
 ### 4 — Shop frame
 

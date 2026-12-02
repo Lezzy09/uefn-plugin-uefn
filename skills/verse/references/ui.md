@@ -1,153 +1,68 @@
 ---
-description: "Building UEFN UI in Verse — canvas, overlay, stack_box and their slots, text_block/texture_block/color_block widgets, alignment, padding/margin, canvas-builder pattern, and where to invent full screens"
+description: "Building UEFN UI — UMG only, never a Verse canvas: every HUD, menu, shop, popup and board is a UW_* Widget Blueprint; Verse only shows it (AddWidget), sets its fields and listens to its events. Old canvas → UMG translation table"
 metadata:
   order: 10
-  label: "Building UI — canvas & widgets"
+  label: "Building UI — UMG only (no Verse canvas)"
   default_enabled: false
-  load_condition: "Creating on-screen UI/HUD widgets — canvas, overlay, stack_box, text_block, texture_block, alignment or slots"
+  load_condition: "Creating any on-screen UI/HUD/menu/shop/popup, or meeting canvas, overlay, stack_box, text_block, texture_block, color_block or button in Verse code"
 ---
 
-## Building UI — canvas & widgets
+## Building UI — UMG only
 
-Verse UI is a **tree of widgets in slots**. You build a `canvas`, add it to a
-player's screen with `AddWidget`, and update `text_block`/`texture_block` fields
-at runtime. Isolate construction in a `*_canvas_builder` class — keep layout there
-and game logic elsewhere.
+**Never build UI from Verse.** No `canvas`, `overlay`, `stack_box`, `text_block`,
+`texture_block`, `color_block` or Verse `button` trees, no `*_canvas_builder`. Code-built
+canvases can't be animated, previewed, styled or laid out in the designer, and they are
+what made menus look AI-made and feel dead.
 
-### Epic's Verse UI Kit first
+Every piece of UI is a **UMG Widget Blueprint** (`UW_<Category>_<Name>`), built with the
+widget tools, Epic's Verse UI Kit widgets inside it when the project has the kit:
 
-Menus, shops, settings, dialogs, lists, grids, HUDs and toasts are built from **Epic's Verse UI Kit** in UMG — load **`verse_ui_kit`** first. Its rules hold here too: custom buttons only, focus on open, Back closes, localizable text.
+| Step | Who | Page |
+|------|-----|------|
+| Tree, slots, brushes, text | widget tools (`build_widget_tree`) | `verse_ui_kit`, `umg_layout`, `umg_slots`, `umg_style` |
+| Motion (hover, press, pop, slide) | Widget Animations | `umg_animations` |
+| Values Verse changes | Verse fields + View Bindings | `umg_verse_fields`, `umg_view_bindings` |
+| Clicks | Custom Button → Verse `event` field | `umg_verse_field_events`, `sys_custom_buttons` |
+| Gamepad / Back | Desired Focus Widget, kit helper | `umg_navigation` |
+| Look | design direction and checklist | `ui_design` |
 
-| Path | Load |
-|------|------|
-| Any screen, HUD or toast (default) | **`verse_ui_kit`** → `umg_widgets` → `umg_recipes` |
-| Screen that must be built in Verse code — a data-sized cell board, or a template pack's `*_canvas_builder` | this file → `sys_canvas_cookbook` → `sys_hud_template` / `sys_ui_menus` |
-
-Both use `GetPlayerUI` + `AddWidget`. Do not invent a fake `MyUMGWidget := class:` stub — UMG types come from the Assets digest.
-
-**Inventing a full shop / inventory / modal / grid?** Start from a kit composite
-(`verse_ui_kit`). Only when it must be a code-built canvas: load
-`sys_canvas_cookbook` first (compositions + visibility checklist), then
-`sys_hud_template` (ShowHUD wiring) or `sys_ui_menus` (interactive `.All`).
+Verse does exactly three things: show the widget, set its fields, react to its events.
 
 ```verse
-using { /Fortnite.com/UI }
 using { /UnrealEngine.com/Temporary/UI }
-using { /UnrealEngine.com/Temporary/SpatialMath }
-using { /Verse.org/Colors }
+using { /Verse.org/Simulation }
+
+ShowHud(Player : player) : void =
+    if (PlayerUI := GetPlayerUI[Player]):
+        Hud := UW_Hud_Main{}                       # Assets digest name, one per player
+        PlayerUI.AddWidget(Hud, player_ui_slot{ InputMode := ui_input_mode.None })
+        set Hud.CoinsText = CoinsMessage(120)      # a message field bound to a Text
 ```
 
-### The container / slot rule
+### Old canvas → UMG
 
-Each container widget has a `Slots := array:` of **its own** slot type. Never mix
-them:
+| Canvas habit | UMG instead |
+|--------------|-------------|
+| `canvas` + `canvas_slot` Anchors | Root `CanvasPanel` in the Widget Blueprint, anchors in the designer (`umg_slots`) |
+| `overlay` / `stack_box` | `Overlay` / `StackBox` widgets (`umg_layout`) |
+| `text_block.SetText` | `message` Verse field bound to a `Text` (`umg_verse_fields`) |
+| `texture_block.SetImage` | `texture` field bound to an `Image` brush |
+| `color_block` bar `SetDesiredSize` | `float` field bound to a material scalar or a `SizeBox` / render scale (`umg_recipes` 2) |
+| `color_block` tint changes | `color` field bound to `ColorAndOpacity` |
+| Show / hide a part | `logic` field bound to `Visibility` |
+| Verse `button` + `OnClick().Subscribe` | Custom Button / kit button → `event` field (`sys_custom_buttons`) |
+| `PlayerUI.SetFocus(Btn)` | Desired Focus Widget + `FocusWidgetForPlayer` (`umg_navigation`) |
+| Rebuild canvas when rows change | Fixed rows + `IsRow<N>Visible` fields, paging (`umg_recipes` 4) |
+| Data-sized cell board | Pre-placed cell grid in UMG (`sys_minigame_overlay`) |
+| Sleep loop moving a widget | Widget Animation played by a field (`umg_animations`) |
 
-| Container | Slot type | Extra field |
-|-----------|-----------|-------------|
-| `canvas` | `canvas_slot` | `Anchors`, `Offsets` (screen-space placement) |
-| `overlay` | `overlay_slot` | stacks children on top of each other |
-| `stack_box` | `stack_box_slot` | `Orientation := orientation.Horizontal`/`.Vertical` |
-
-Every slot carries a `Widget := <child>` plus alignment/padding.
-
-### Leaf widgets
-
-| Widget | Use |
-|--------|-----|
-| `text_block` | dynamic text — hold a `var` and call `.SetText(Message(...))` |
-| `texture_block` | an image; set `DefaultImage := Textures.T_Empty` and `DefaultDesiredSize := vector2{X:=…, Y:=…}` |
-| `color_block` | solid fill / progress bar / dim backdrop — set `DefaultColor` + `DefaultDesiredSize` |
-| `button` | the only clickable: chrome-less, your painted card in its `button_slot` (`sys_custom_buttons`); needs `ui_input_mode.All` + `SetFocus`. Never `button_loud` / `button_quiet` / `button_regular` |
-
-Store the leaves as fields so logic can update them later:
-
-```verse
-using { /Fortnite.com/UI }
-top_hud_canvas_builder <public> := class():
-    var TimerText : text_block = text_block{}
-    var HUDBackground : texture_block = texture_block{
-        DefaultImage := Textures.T_Empty
-        DefaultDesiredSize := vector2{X := 400.0, Y := 60.0}
-    }
-```
-
-### Alignment & spacing (on each slot)
-
-```verse
-HorizontalAlignment := horizontal_alignment.Center   # .Left .Center .Right .Fill
-VerticalAlignment   := vertical_alignment.Top         # .Top .Center .Bottom .Fill
-Padding := margin{ Left := 0.0, Top := 45.0, Right := 20.0, Bottom := 0.0 }
-```
-
-`canvas_slot` positions via `Anchors` (fractions of the screen) instead of
-padding:
-
-```verse
-canvas_slot:
-    Anchors := anchors{ Minimum := vector2{X:=0.0, Y:=0.0}, Maximum := vector2{X:=1.0, Y:=1.0} }
-    Widget := overlay: …
-```
-
-### A nested tree (a top-bar HUD)
-
-```verse
-CreateCanvas() : canvas =
-    Canvas : canvas = canvas:
-        Slots := array:
-            canvas_slot:
-                Anchors := anchors{ Minimum := vector2{X:=0.0,Y:=0.0}, Maximum := vector2{X:=1.0,Y:=1.0} }
-                Widget := overlay:
-                    Slots := array:
-                        overlay_slot:
-                            HorizontalAlignment := horizontal_alignment.Center
-                            VerticalAlignment := vertical_alignment.Top
-                            Widget := stack_box:
-                                Orientation := orientation.Horizontal
-                                Slots := array:
-                                    stack_box_slot:
-                                        Widget := PlayerTexture
-                                    stack_box_slot:
-                                        Widget := Team1CountText
-    return Canvas
-```
-
-### Builder pattern (separate layout from data)
-
-The builder takes its leaves from the **owning manager** via a
-`SetUIElements(...)` method, then `CreateCanvas()` assembles them — so the
-manager owns the `text_block`s and updates them, while the builder only
-arranges:
-
-```verse
-SetUIElements<public>(InTimerText : text_block, InBackground : texture_block, …) : void =
-    set TimerText = InTimerText
-    set HUDBackground = InBackground
-```
-
-### Showing & updating (must show visually)
-
-```verse
-Message<localizes>(String : string) : message = "{String}"
-
-ShowFor(Agent : agent) : void =
-    if (Player := player[Agent], PlayerUI := GetPlayerUI[Player]):
-        set MyCanvas = CanvasBuilder.CreateCanvas()
-        PlayerUI.AddWidget(MyCanvas, player_ui_slot{ InputMode := ui_input_mode.None })
-        # or ui_input_mode.All for shops / popups
-```
-
-- Update live by mutating the stored leaf: `TimerText.SetText(Message("{Time}"))`.
-- Remove with `PlayerUI.RemoveWidget(MyCanvas)`.
-- If nothing appears: run the visibility checklist in `sys_canvas_cookbook`.
-
-Compositions (shop rows, inventory grids, modals, progress bars, dynamic cells):
-**`sys_canvas_cookbook`**. Manager ShowHUD recipe: **`sys_hud_template`**. Interactive
-menus: **`sys_ui_menus`**.
+A template pack that ships a `*_canvas_builder` (Economy, Progression, Match Timer): keep its
+manager, do not show its canvas. Make a `UW_` screen with the fields the canvas showed and
+set them from the manager's update hook (`sys_hud_template`).
 
 ### Gotchas
 
-- Wrong slot type in a container (e.g. `overlay_slot` inside a `stack_box`) → won't
-  compile. Match the table above.
-- Sizes/positions are `float` — write `400.0`, never `400`.
-- Don't rebuild the whole canvas every frame; build once, mutate the leaves.
-- Zero-size leaves or missing `AddWidget` → invisible UI (not a compile error).
+- The widget type exists for Verse only after it is in the Assets digest
+  (`list_verse_types(digest="assets")`). Never write a stub class for it.
+- One widget instance per player; a shared instance shows the last writer's values to all.
+- HUD = `ui_input_mode.None`; menus = `.All` and removed on close.

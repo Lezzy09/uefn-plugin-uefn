@@ -1,115 +1,91 @@
 ---
-description: "Interactive UI menus — Verse UI Kit screens first; code-built canvas modals, shops, collect screens with ui_input_mode.All, open/close, Back, ButtonToAgent map (custom buttons only → sys_custom_buttons)"
+description: "Interactive UI menus — UMG UW_ screens (Verse UI Kit first): modals, shops, collect popups, tabbed menus with ui_input_mode.All, pop-in / pop-out animation from a field, open/close, Back, focus, one shared click event; never a Verse canvas"
 metadata:
   order: 37
-  label: "Game systems — UI menus & modals (UIMenuController)"
+  label: "Game systems — UI menus & modals (UMG)"
   default_enabled: false
-  load_condition: "Building interactive Verse UI — shops, collect popups, pickers, tabbed menus with button clicks and ui_input_mode.All"
+  load_condition: "Building interactive UI — shops, collect popups, pickers, tabbed menus with button clicks and ui_input_mode.All"
 ---
 
-## UI menus & modals — UIMenuController
+## UI menus & modals
 
-**Menus are Verse UI Kit screens first** (`verse_ui_kit`): kit composites
-(dialog, settings panel, menu, list, grid) in UMG, driven by the kit's
-`ui_helper_function_library` — focus, menu navigation, Back and cleanup come
-with it. This file is the code-built canvas version, for when a menu must be
-built in Verse.
-
-Interactive screens **capture** player input. Layouts come from
-`sys_canvas_cookbook` (modal, shop list, tabs). Show/hide wiring mirrors
-`sys_hud_template` but uses `ui_input_mode.All`.
-
-**Buttons are always custom:** load **`sys_custom_buttons` first** — the
-chrome-less native `button` + `SetFocus`. Never stock `button_loud` /
-`button_quiet` / `button_regular`, not even for a plain text CTA.
-Repeating rows are one card widget in a stack.
+Menus are UMG screens: kit composites first (`verse_ui_kit`), otherwise the cookbook trees
+(`sys_canvas_cookbook` B, C, F). Buttons: `sys_custom_buttons`. Motion:
+`umg_animations`. Never a Verse canvas (`ui`).
 
 ### Modal recipe
 
-1. Build canvas: full-screen dim `color_block` + centered panel + title/body +
-   action buttons (cookbook **modal**). Prefer `MakeUiLabelButton` /
-   `MakeUiButton` from `sys_custom_buttons` (or project `ui_buttons.verse`).
-2. Show — **SetFocus before AddWidget** (required for controller):
+1. Widget `UW_Shop_Popup`: dim image, panel, Custom Buttons; fields `PopupState` (float,
+   default 1.0), text fields, `OnChoice` (`event(int)`).
+2. `Anim_PopIn` (pop-in preset) and `Anim_DimIn`, played forward at `PopupState` 1.0 and
+   reverse at 2.0. Desired Focus Widget = the confirm button.
+3. Verse open / close:
 
 ```verse
 using { /UnrealEngine.com/Temporary/UI }
 using { /Verse.org/Simulation }
 
-ShowMenu(Agent : agent) : void =
-    if (Player := player[Agent], PlayerUI := GetPlayerUI[Player]):
-        set MenuCanvas = BuildMenuCanvas()
-        PlayerUI.SetFocus(ConfirmButton)   # or ConfirmUi.Btn — BEFORE AddWidget
-        PlayerUI.AddWidget(MenuCanvas, player_ui_slot{ InputMode := ui_input_mode.All })
-        # map buttons → agent so click handlers know who clicked
-        if (set ButtonToAgent[ConfirmButton] = Agent) {}
+var Open : [player]UW_Shop_Popup = map{}
+
+OpenMenu(Player : player) : void =
+    if (not Open[Player], PlayerUI := GetPlayerUI[Player]):
+        Popup := UW_Shop_Popup{}
+        PlayerUI.AddWidget(Popup, player_ui_slot{ InputMode := ui_input_mode.All })
+        if (set Open[Player] = Popup) {}
+        spawn{ WatchChoice(Player, Popup) }
+        # kit: Helper.FocusWidgetForPlayer(Player, Popup) — focus after it is on screen
+
+WatchChoice(Player : player, Popup : UW_Shop_Popup)<suspends> : void =
+    Choice := Popup.OnChoice.Await()                  # event(int): 1 confirm, 2 cancel
+    HandleChoice(Player, Choice)
+    CloseMenu(Player)
+
+CloseMenu(Player : player)<suspends> : void =
+    if (Popup := Open[Player], PlayerUI := GetPlayerUI[Player]):
+        set Popup.PopupState = 2.0                    # play the pop-out
+        Sleep(0.2)
+        PlayerUI.RemoveWidget(Popup)
+        var Kept : [player]UW_Shop_Popup = map{}
+        for (P -> W : Open, P <> Player):
+            if (set Kept[P] = W) {}
+        set Open = Kept
 ```
 
-3. Close (restore control):
+Await works on every build; with the kit, `Helper.SubscribeToEvent(Player, Popup.OnChoice, Handler)`
+is the same thing. Cancel subscriptions on close.
 
-```verse
-CloseMenu(Agent : agent) : void =
-    if (Player := player[Agent], PlayerUI := GetPlayerUI[Player]):
-        PlayerUI.RemoveWidget(MenuCanvas)
-        set MenuCanvas = canvas{}
-```
+Never leave a `.All` widget up after the menu is done — the player stays trapped.
+A screen with nothing focusable uses `.None`.
 
-Never leave `.All` widgets up after the menu is done — the player stays trapped.
-Modal with **no** focusable buttons → `InputMode.None` (else gamepad soft-lock).
+**Back closes the menu**: kit `UW_Shared_CloseButton`, or the Back input event through the
+kit helper (`verse_ui_kit` Input, `umg_navigation`).
 
-### Buttons
+### Shop
 
-Always the chrome-less native `button` — see **`sys_custom_buttons`**. A plain
-text CTA is its Recipe A label button:
-
-```verse
-ConfirmUi := MakeUiLabelButton(PrimaryStyle(), "CONFIRM")
-set ConfirmButton = ConfirmUi.Btn                 # var ConfirmButton : button
-ConfirmButton.OnClick().Subscribe(OnConfirmClicked)
-# still: PlayerUI.SetFocus(ConfirmButton) before AddWidget
-
-OnConfirmClicked(WM : widget_message) : void =
-    if (Agent := ButtonToAgent[ConfirmButton]):
-        HandleConfirm(Agent)
-        CloseMenu(Agent)
-```
-
-Keep `var ButtonToAgent : [button]agent = map{}`. Rebuild with `if (set …) {}` —
-avoid `ConcatenateMaps` on button keys (widens to `widget`).
-
-**Back closes the menu** like a kit screen: inside
-`if (PlayerInput := GetPlayerInput[Player]):` listen to the release of Back
-(`PlayerInput.GetInputEvents(UI.Back).EndDetectEvent`, kit
-`Helper.SubscribeToEvent` — `verse_ui_kit` Input) and call `CloseMenu`.
-
-### Shop menu
-
-Cookbook **panel + vertical shop lines**. Each buy button →
-`GetGamePlayer` → `EconomyManager` check/charge → granter → `SyncShopUI` /
-close. HUD feedback via `hud_message_device` optional (`sys_economy`).
+Fixed offer rows with per-row fields, paging, one `OnRowClicked(int)`
+(`umg_recipes` 4). Buy: `GetGamePlayer` → `EconomyManager` check / charge → granter →
+`Sync()` (`sys_hud_template`).
 
 ### Collect / offline popup
 
-Show calculated earnings text; Confirm credits `EconomyManager` then closes.
-Used after offline calc (`sys_generators` offline section). Do **not** auto-grant
-if you want an explicit Collect click.
+Earned amount in a text field; Collect credits `EconomyManager`, then `CloseMenu`
+(`sys_generators` offline section). Do not auto-grant when the design wants the click.
 
-### Input-mode / picker menus
+### Tabs
 
-Same modal pattern; on choice call another controller (e.g. camera input mode).
-Optional open hotkey via `input_trigger_device` (`sys_input_devices`) while the
-menu itself stays `.All`.
+`ActiveTab` int bound to the `WidgetSwitcher`, `TabAnim` replays `Anim_TabIn`, refocus the
+new page after each change (`umg_navigation`).
 
-### Passive HUD vs menu
+### HUD vs menu
 
-| | HUD (`sys_hud_template`) | Menu (this file) |
-|--|--------------------------|------------------|
-| InputMode | `.None` | `.All` (+ `SetFocus`) |
-| Buttons | none | `sys_custom_buttons` (custom only) |
-| Lifetime | often whole session | open → act → close |
+| | HUD (`sys_hud`) | Menu (this page) |
+|--|----------------|------------------|
+| InputMode | `.None` | `.All` + focus |
+| Buttons | none | `sys_custom_buttons` |
+| Lifetime | whole session | open → act → close (with pop-out) |
 
 ### Gotchas
 
-- Visibility checklist still applies (`sys_canvas_cookbook`).
-- Stacking two `.All` menus without removing the first confuses input.
-- Look up buyer with `GetGamePlayer` — never assume the click agent is registered.
-- Gamepad dead without `SetFocus` — see `sys_custom_buttons`.
+- Two `.All` menus stacked without removing the first confuses input.
+- Look up the buyer with `GetGamePlayer`; never assume the clicker is registered.
+- Gamepad dead = no Desired Focus Widget / no `FocusWidgetForPlayer`.

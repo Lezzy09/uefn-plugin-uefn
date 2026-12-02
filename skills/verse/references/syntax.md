@@ -17,7 +17,7 @@ This is the one-page quick reference. For depth, load the topic file: **`classes
 (specifiers, members, subclassing), **`control_flow`** (if/for/loop/case),
 **`async`** (suspends/spawn/race/Sleep — async vs not), **`effects`**
 (failure/options), **`devices`** (`@editable`/events/agents), **`datatypes`**
-(containers/math), **`persistence`** (weak_map), **`ui`** (canvas/widgets),
+(containers/math), **`persistence`** (weak_map), **`ui`** (UMG only — never a Verse canvas),
 **`modules`** (using/module layout).
 
 ### Bindings & mutation

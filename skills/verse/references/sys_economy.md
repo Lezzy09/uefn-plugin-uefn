@@ -113,8 +113,10 @@ if (CPlayer := Manager.GetGamePlayer(Agent)?):
 
 For idle/tycoon-scale numbers the wallet stores `Value : float` + `ScaleIndex` and
 formats with a suffix table (a base-amount converter and an index calculator; the
-digest has `Log(B : float, X : float)`, so log10 is `Log(10.0, X)` — there is no `Log10`). Keep the raw scaled value for math and only format for the HUD
-`text_block`. Update the wallet UI after every change (`UpdateWalletUI()`).
+digest has `Log(B : float, X : float)`, so log10 is `Log(10.0, X)` — there is no `Log10`). Keep the raw scaled value for math and only format for the HUD's
+`message` field on its UMG `UW_` widget (never a Verse canvas — `sys_hud_template`). Update
+the wallet UI after every change (`UpdateWalletUI()` sets the fields and replays the bump
+animation).
 
 ### Gotchas
 

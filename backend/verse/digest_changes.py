@@ -24,7 +24,10 @@ _DECL = re.compile(r"^(?:\([^)]*\)\s*)?(?:var(?:<\w+>)?\s+)?([A-Za-z_]\w*)(?:<[^
 def _linux_uefn_local() -> Path:
     """UEFN runs under Proton on Linux: its LOCALAPPDATA is inside the Wine prefix."""
     try:
-        from backend.tools.uefn.proton import find_prefix, local_appdata_dirs
+        try:
+            from backend.plugin_api import find_prefix, local_appdata_dirs
+        except ImportError:  # app older than backend.plugin_api
+            from backend.tools.uefn.proton import find_prefix, local_appdata_dirs
 
         for base in local_appdata_dirs(find_prefix()):
             if (Path(base) / "UnrealEditorFortnite").is_dir():

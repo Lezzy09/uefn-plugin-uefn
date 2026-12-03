@@ -7,7 +7,10 @@ from typing import Any
 
 
 def _templates() -> list[dict[str, Any]]:
-    from backend.uefn_plugins.host import get_contributions
+    try:
+        from backend.plugin_api import get_contributions
+    except ImportError:  # app older than backend.plugin_api
+        from backend.uefn_plugins.host import get_contributions
 
     rows = get_contributions().get("verse_templates") or []
     return [r for r in rows if isinstance(r, dict)]
@@ -113,10 +116,13 @@ def _register_template_tools(api) -> None:
         row = _find(template_id)
         if not row:
             return _unknown(template_id)
-        from frontend.ui_web.project_files import (
-            create_project_folder,
-            create_project_verse_file,
-        )
+        try:
+            from backend.plugin_api import create_project_folder, create_project_verse_file
+        except ImportError:  # app older than backend.plugin_api
+            from frontend.ui_web.project_files import (
+                create_project_folder,
+                create_project_verse_file,
+            )
 
         parent = (parent_relative or "Content/Verse").strip().replace("\\", "/").strip("/")
         if not parent:

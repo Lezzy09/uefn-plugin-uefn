@@ -19,13 +19,19 @@ def _cfg(ctx: dict[str, Any]) -> dict[str, Any]:
 
 
 def handle_game_start(ctx: dict[str, Any]) -> dict[str, Any]:
-    from backend.tools.tester.session_play import start_game
+    try:
+        from backend.plugin_api import start_game
+    except ImportError:  # app older than backend.plugin_api
+        from backend.tools.tester.session_play import start_game
 
     return start_game()
 
 
 def handle_player_wait(ctx: dict[str, Any]) -> dict[str, Any]:
-    from backend.tools.tester.session_play import wait_for_player
+    try:
+        from backend.plugin_api import wait_for_player
+    except ImportError:  # app older than backend.plugin_api
+        from backend.tools.tester.session_play import wait_for_player
 
     cfg = _cfg(ctx)
     timeout = float(cfg.get("timeout_sec") or 60.0)
@@ -33,7 +39,10 @@ def handle_player_wait(ctx: dict[str, Any]) -> dict[str, Any]:
 
 
 def handle_player_teleport(ctx: dict[str, Any]) -> dict[str, Any]:
-    from backend.tools.tester.session_play import teleport_player
+    try:
+        from backend.plugin_api import teleport_player
+    except ImportError:  # app older than backend.plugin_api
+        from backend.tools.tester.session_play import teleport_player
 
     cfg = _cfg(ctx)
     payload = ctx.get("payload") if isinstance(ctx.get("payload"), dict) else {}
@@ -50,7 +59,10 @@ def handle_player_teleport(ctx: dict[str, Any]) -> dict[str, Any]:
 
 
 def handle_log_expect(ctx: dict[str, Any]) -> dict[str, Any]:
-    from backend.tools.tester.session_play import expect_log
+    try:
+        from backend.plugin_api import expect_log
+    except ImportError:  # app older than backend.plugin_api
+        from backend.tools.tester.session_play import expect_log
 
     cfg = _cfg(ctx)
     payload = ctx.get("payload") if isinstance(ctx.get("payload"), dict) else {}

@@ -99,8 +99,8 @@ exist" were copied from Epic pages or guessed by agents and fail with E3506.
 
 ### Language and modules
 
-- **Bit shifts**: `BitShiftLeft(:int, :int)` / `BitShiftRight(:int, :int)` (value, count); they fail on a
-  negative count, and overflow is a runtime error. → `datatypes`
+- **Bit shifts**: `BitShiftLeft[Value, Count]` / `BitShiftRight[Value, Count]` — `<decides>`, so square
+  brackets (parentheses: error 3511); they fail on a negative count, and overflow is a runtime error. → `datatypes`
 - A `first(X : Xs) { X }` over a **generator alone** can now fail: it can't be the right side
   of `set` or a map key (3502). Bind it first: `Value := first{…}`, then use `Value`.
   → `compile_errors`

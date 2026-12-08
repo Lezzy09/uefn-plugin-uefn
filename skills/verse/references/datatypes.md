@@ -173,9 +173,9 @@ the latter (`spatial_math_migration`).
   `ConcatenateMaps` are compiler intrinsics that the digests do not list but that
   compile fine. Never name your own bindings after these functions (`Distance := …`
   is E3588).
-- Bit shifts (intrinsics, from Epic's release notes): `BitShiftLeft(:int, :int)` and
-  `BitShiftRight(:int, :int)` — value, then count. A negative count **fails**, so call them
-  in a failure context; an overflowing shift is a runtime error. Use them for packed flags
+- Bit shifts (intrinsics, `<decides>`): `BitShiftLeft[Value, Count]` and
+  `BitShiftRight[Value, Count]` — square brackets (parentheses are error 3511). A negative
+  count **fails**, so call them in a failure context (`if (Mask := BitShiftLeft[1, Bit]):`); an overflowing shift is a runtime error. Use them for packed flags
   in one saved `int`, not for maths a `*` / `Floor[]` already does.
 
 ```verse

@@ -96,7 +96,7 @@ unreal__call_tool({
 unreal__call_tool({
   "toolset_name": "EditorToolset.LevelToolset",
   "tool_name": "AddToSceneFromAsset",
-  "arguments": { "assetPath": "<assetPath>", "name": "Hub_Granter_1", "xform": { … } }   # location/rotation XYZ — omit Scale
+  "arguments": { "assetPath": "<assetPath>", "name": "Hub_Granter_1", "xform": { "translation": {…}, "rotation": {…} } }   # XYZ — omit Scale
 })
 # check ObjectToolset.GetClass(actor) is the device, not FortStaticMeshActor (epic_mcp: Placing devices)
 ```

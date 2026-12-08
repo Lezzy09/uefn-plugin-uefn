@@ -41,7 +41,7 @@ stale with every Fortnite update.
 | Component reparenting | adding / moving a component to another entity logs `LogEntity: Error`; will fail later | scenegraph `components` |
 | Pawn entity origin | island setting: Ground (new islands) / Center (existing) | scenegraph SKILL.md |
 | Loot pools (Experimental) | `Options` / `SourceLootPools` private → `AddOption`, `GetOptions`, `AddLootPool`, `RemoveLootPool`, `GetLootPools` | verse `sys_loot_pools` |
-| Language | `BitShiftLeft(:int, :int)` / `BitShiftRight` (fail on negative counts); `first` over a generator alone can't be the right side of `set` or a map key (3502) | verse `datatypes`, `compile_errors` |
+| Language | `BitShiftLeft[Value, Count]` / `BitShiftRight[…]` (`<decides>`: square brackets; fail on negative counts); `first` over a generator alone can't be the right side of `set` or a map key (3502) | verse `datatypes`, `compile_errors` |
 | **Custom player outfits** | own skeletal mesh on the Fortnite skeleton as the player outfit: outfit prefab + `fort_outfit_cosmetic` + `SetCosmetic`, character templates (Character Template Class), movement components; guard template NPC outfits Experimental; Canvas generates outfits; payout and Game Details rules | scenegraph `custom_outfits`; animation |
 | Conversations model | `gemma-4-26b-npc-v1` replaces `gemini-3.1-flash-lite` (retires Feb 28 2027); Persona Modifier model dropdown | `conversations` |
 | Verse Debugger (Alpha) | VS Code, Run > Start Debugging / F5, needs a UEFN session with Use Verse VM | verse SKILL.md (error checks) |

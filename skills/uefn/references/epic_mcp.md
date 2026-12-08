@@ -90,13 +90,14 @@ Always `describe_toolsets` before first call in a session if arguments are uncle
 ## Placing devices
 
 1. `CreativeDeviceSubsystem.ListDeviceAssets({"nameFilter": "Button"})` → the device's `assetPath`.
-2. `EditorToolset.LevelToolset.AddToSceneFromAsset({"assetPath": <assetPath>, "name": "Btn_Start", "xform": {"location": {x, y, z}, "rotation": {...}}})` — Epic's device path. No scale.
+2. `EditorToolset.LevelToolset.AddToSceneFromAsset({"assetPath": <assetPath>, "name": "Btn_Start", "xform": {"translation": {x, y, z}, "rotation": {...}}})` — Epic's device path (`assetPath` is the `PID_*` asset `ListDeviceAssets` gives, outside `/Game/Creative`). No scale.
 3. Check the result is the device: `ObjectToolset.GetClass(actor)` must not be `FortStaticMeshActor`.
    If it is, delete it and place the `…_C` class with `AddToSceneFromClass` (`actorType`) instead.
-4. Verse device: `SetClassicDeviceOption` (`VisibleInGame`, `False`) and read it back.
+4. Verse device: `SetClassicDeviceOption` (`VisibleInGame`, `False`; it is `True` when placed) and read it back.
+   Use an option's `name` (`ZoneWidth`), never its `displayName`: that one is in the editor's language.
 
 **Never scale Fortnite Creative devices.** Resize volumes/triggers/barriers with
-`SetClassicDeviceOption` (their Width / Height / Depth / zone / tiles options;
+`SetClassicDeviceOption` (their Width / Height / Depth / zone / tiles options — a Mutator zone: `ZoneWidth` / `ZoneDepth` / `ZoneHeight`, in grid squares;
 `ListClassicDeviceOptions(devicePath, nameFilter="Width")` names them). Actor scale is
 for props and custom assets only.
 
@@ -135,7 +136,7 @@ placed = []
 for i, (x, y) in enumerate([(0, 0), (400, 0), (800, 0)]):
     actor = await call_tool("EditorToolset.LevelToolset.AddToSceneFromClass",
         actorType={"refPath": "/Game/Creative/Props/X/BP_Crate.BP_Crate_C"},
-        name=f"Crate_{i}", xform={"location": {"x": x, "y": y, "z": 0}})
+        name=f"Crate_{i}", xform={"translation": {"x": x, "y": y, "z": 0}})
     await call_tool("EditorToolset.LevelToolset.SetActorFolder", actor=actor, folderPath="Props/Crates")
     placed.append(actor)
     await asyncio.sleep(0)
@@ -157,7 +158,7 @@ the two `SetProperties` calls yourself.
 
 ## Coordinates
 
-Epic toolsets use **XYZ** (`xform.location {x, y, z}`). UEFN SpatialMath / many Ducky helpers use **LUF**. Do not paste LUF vectors into Epic `arguments`.
+Epic toolsets use **XYZ** (`xform.translation {x, y, z}`). UEFN SpatialMath / many Ducky helpers use **LUF**. Do not paste LUF vectors into Epic `arguments`.
 
 ## What stays on Ducky (listener second — Epic cannot / offline)
 

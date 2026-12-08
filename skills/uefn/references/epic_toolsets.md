@@ -31,7 +31,7 @@ names listed. Inside an `execute_python` script, `get_symbol("Toolset.Tool")` re
 | Batching tool calls, Python | `PythonScriptingTools.execute_python` (`epic_mcp`: Batching) |
 | Epic's own agent skills (PCG, Sequencer, MetaSound, UMG…) | `ToolsetRegistry.AgentSkillToolset` (`ListSkills`, `GetSkills`) |
 | Niagara, PCG, physics assets, MetaSound, gameplay tags | their own named toolsets |
-| Sequencer, keys, Control Rig | `animation_toolset` (Python-backed) |
+| Sequencer, keys, Control Rig | `LevelSequenceEditor` (sequence editor subsystem and library), `SequencerScripting` (`MovieScene…Extensions`), `SequencerScriptingEditor.SequencerToolsFunctionLibrary`, `ControlRigEditor.ControlRigSequencerEditorLibrary` |
 | UMG, MVVM bindings, widget animations, widget analysis | UMG / MVVM / widget toolsets |
 | Profiling and captures | `SpatialProfilerToolset`, `InsightsToolset`, `SceneCaptureToolset` |
 | Editor log | `ConsoleToolset` |
@@ -52,7 +52,7 @@ names listed. Inside an `execute_python` script, `get_symbol("Toolset.Tool")` re
   setter that don't exist: duplicate through the asset toolset and set params in bulk. Graph refs
   are objects; node refs are `"<graph path>:<nodeName>"`. The instant PCG graph runner must be
   called directly, not from a script.
-- **Python-backed toolsets** (Sequencer, Geometry, Python scripting / `execute_python`) need
+- **Python-backed toolsets** (Geometry, Python scripting / `execute_python`) need
   Python enabled for the main project first; enabling is asynchronous, so check again before use.
 - **Logs:** the console toolset reads the editor log (compile results, Content Pre-Check, blueprint
   errors); the session toolset reads the launched client's log and Verse `Print` output.

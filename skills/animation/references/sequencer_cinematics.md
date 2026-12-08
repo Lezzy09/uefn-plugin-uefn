@@ -24,21 +24,23 @@ Always `anim_author_capabilities({})` first. Tool availability varies by UEFN bu
 
 ## Sequencer through Epic MCP
 
-Epic ships 7 Sequencer toolsets (Python-backed: check
-`ValkyrieToolset.ValkyriePythonToolset.IsPythonReadyForMainProject` first, enable with
-`EnablePythonForMainProject`). Prefer them over `execute_python` for cameras, cuts and keys:
+Epic exposes the engine's Sequencer scripting libraries as toolsets, one per library. Prefer
+them over `execute_python` for cameras, cuts and keys:
 
 | Toolset | Use for |
 | --- | --- |
-| `animation_toolset.toolsets.sequencer.SequencerTools` | `create_level_sequence`, `open_sequence`, `add_actors`, `add_spawnable_from_class`, `add_track_to_binding`, `add_section`, `set_section_range`, `create_camera`, `set_camera_cut_binding`, `set_playback_range`, `play`, `bake_transform` |
-| `…keyframing.SequencerKeyframingTools` | `add_key_float`/`bool`/`integer`/`string`, `get_keys`, `remove_key_at_frame`, `bake_channel_keys`, curve editor |
-| `…controlrig_sequencer.SequencerControlRigTools` | character acting: `load_anim_into_rig`, `key_controls`, `set_transform`, `bake_to_control_rig`, `import_fbx_to_rig` |
-| `…custom_bindings.SequencerCustomBindingTools` | `convert_to_possessable` / `convert_to_spawnable` |
-| `…import_export.SequencerImportExportTools` | `import_fbx`, `export_anim_sequence`, `link_anim_sequence` |
-| `…outliner.SequencerOutlinerTools`, `…conditions.SequencerConditionTools` | mute/solo/lock nodes; section/track conditions |
+| `LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary` | `CreateLevelSequence` (`packagePath`, `assetName`), selection, loop mode, lock |
+| `LevelSequenceEditor.LevelSequenceEditorSubsystem` | `OpenLevelSequenceAsync`, `AddActors`, `CreateCameraBinding`, `BakeTransformWithSettings`, `PlayAsync`, `ConvertToCustomBinding` (possessable / spawnable); outliner `SetNodeMuted` / `SetNodeSolo` / `SetNodeLocked` |
+| `SequencerScripting.MovieSceneSequenceExtensions` | `SetPlaybackRange`, `AddTrack` (sequence tracks such as camera cuts), `GetBindings`, `FindBindingByName` |
+| `SequencerScripting.MovieSceneBindingExtensions` | `AddTrack` on a binding |
+| `SequencerScripting.MovieSceneTrackExtensions` | `AddSection` |
+| `SequencerScripting.MovieSceneSectionExtensions` | `SetRange`, `SetCameraCutBinding`; keys: `AddFloatKey` / `AddBoolKey` / `AddIntegerKey` / `AddStringKey`, `GetKeys`, `RemoveChannelKeyAtFrame` |
+| `SequencerScripting.MovieSceneConditionExtensions` | section / track conditions |
+| `ControlRigEditor.ControlRigSequencerEditorLibrary` | character acting: `FindOrCreateControlRigTrackFromReference`, `LoadAnimSequenceIntoControlRigSectionWithRange`, `GetControlRigControls`, `SetLocalControlRigTransform`, `KeyControls` / `KeyControlsAtFrames`, `BakeToControlRigFromReference`, `ImportFBXToControlRigTrack` |
+| `SequencerScriptingEditor.SequencerToolsFunctionLibrary` | `ImportLevelSequenceFBX`, `ExportAnimSequence`, `LinkAnimSequence` |
 
-Full tool list: `unreal__describe_toolsets`. Camera cuts no longer need `execute_python`:
-`create_camera` → `set_camera_cut_binding`. VFX activated through Sequencer now play (fixed).
+Full tool list and argument names: `unreal__describe_toolsets`. Camera cuts no longer need `execute_python`:
+`CreateCameraBinding` → `SetCameraCutBinding` on the camera cut section. VFX activated through Sequencer now play (fixed).
 
 ## Create sequence + bind actors
 

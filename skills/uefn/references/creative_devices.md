@@ -31,8 +31,8 @@ Player, HUD Controller, Island Settings … — use `ListClassicDeviceOptions(de
 `SetClassicDeviceOption(devicePath, optionName, value)` (validated like the Details panel:
 inactive options and unlisted values are rejected; `GetClassicDeviceOptionValues` when
 `allowedValues` is left out). **Verse `creative_device`** settings live on its `Script`
-sub-object: `EditorToolset.ObjectToolset` `GetProperties(device, ["Script"])` /
-`SetProperties(device, {"Script": {…}})` (`epic_mcp`).
+sub-object: `EditorToolset.ObjectToolset` `GetProperties({"instance": {"refPath": <device>}, "properties": ["Script"]})` /
+`SetProperties({"instance": {"refPath": <device>}, "values": "{\"Script\": {…}}"})` (`values` is JSON text; `epic_mcp`).
 
 The old Ducky Creative-device find/inspect/set tools were pruned and no longer exist.
 Call `unreal__describe_toolsets` first to read the exact argument names — never invent them.
@@ -60,7 +60,7 @@ See SERIAL: one mutating/editor call per assistant message..
 | Discover assets | Epic `ListDeviceAssets` |
 | Place | Epic `LevelToolset.AddToSceneFromAsset` (`assetPath` from `ListDeviceAssets`) |
 | Read ToyOptions | Epic `ListClassicDeviceOptions` (Verse device: `ObjectToolset.GetProperties` on `Script`) |
-| Write | Epic `SetClassicDeviceOption` (Verse device: `ObjectToolset.SetProperties` `{"Script": {…}}`) |
+| Write | Epic `SetClassicDeviceOption` (Verse device: `ObjectToolset.SetProperties` `values` = `"{\"Script\": {…}}"`, JSON text) |
 | Event graph | Epic `ListEventBindings` / `AddEventBinding` / … |
 
 **Do not** use VerseDevice `@editable` tools for ToyOptions (e.g. granter item list).
@@ -98,7 +98,7 @@ unreal__call_tool({
   "tool_name": "AddToSceneFromAsset",
   "arguments": { "assetPath": "<assetPath>", "name": "Hub_Granter_1", "xform": { "translation": {…}, "rotation": {…} } }   # XYZ — omit Scale
 })
-# check ObjectToolset.GetClass(actor) is the device, not FortStaticMeshActor (epic_mcp: Placing devices)
+# check ObjectToolset.GetClass({"instance": <actor ref>}) is the device, not FortStaticMeshActor (epic_mcp: Placing devices)
 ```
 
 Props-only fallback (not Creative ToyOptions): `search_assets` under `/Game/Creative` → spawn only `BlueprintGeneratedClass` `_C` paths (`spawn_actor(asset_path="…_C", label=…, folder=…)`). Skip mesh / BakeData / HLOD hits. Never `spawn_actor(actor_class="*_device")`.

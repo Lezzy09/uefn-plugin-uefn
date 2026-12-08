@@ -29,19 +29,19 @@ Three spellings, tried in order:
 
 1. **Alias** — `mesh_component`, `spot_light_component`,
    `keyframed_movement_component`, ... (see capabilities probe for the list).
-2. **Verse class name** — any name from the SceneGraphEditorSubsystem component listing (`unreal__describe_toolsets` for the exact tool name),
+2. **Verse class name** — any name from SceneGraphEditorSubsystem `ListComponentClasses`,
    including the project's own Verse components (kind `project`) once the
    project's Verse has built.
 3. **Full class object path** — e.g.
    `/MyProject/_Verse/Assets.Props-SM_Rock` (kind `asset_generated`).
 
-The SceneGraphEditorSubsystem component listing (see `unreal__describe_toolsets`) filters by substring; kinds
+SceneGraphEditorSubsystem `ListComponentClasses` (`nameFilter`, `maxResults`) filters by substring; kinds
 are `builtin` (engine), `project` (your Verse code), `asset_generated`
 (digest classes for meshes/particles/sounds in project content).
 
 ### Asset components
 
-SceneGraphEditorSubsystem `AddComponent` with `asset_path` wires a mesh/particle/sound asset:
+SceneGraphEditorSubsystem `AddComponent` (`entity`, `componentClass` = `{"refPath": <class>}` with the asset's generated class from `ListComponentClasses`) wires a mesh/particle/sound asset:
 
 - The asset MUST live in the project mount (`/MyProject/...`). `/Game/...`
   Fortnite content has no digest class — the tool errors, that is by design.

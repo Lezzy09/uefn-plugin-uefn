@@ -25,8 +25,8 @@ heavy as the source.
 No visual change: Nanite still renders the full mesh. Epic MCP (older builds used
 `ObjectTools.set_properties` / `StaticMeshTools.get_vertex_count` / `AssetTools.*`), per offending StaticMesh:
 
-1. `EditorToolset.ObjectToolset.SetProperties` on the StaticMesh (`instance` = its ref) with
-   `values = {"NaniteSettings":{"bEnabled":true,"fallbackTarget":"PercentTriangles","fallbackPercentTriangles":0.5,"generateFallback":"Enabled"}}`
+1. `EditorToolset.ObjectToolset.SetProperties` on the StaticMesh (`instance` = `{"refPath": <mesh>}`) with
+   `values` = `"{\"NaniteSettings\":{\"bEnabled\":true,\"fallbackTarget\":\"PercentTriangles\",\"fallbackPercentTriangles\":0.5,\"generateFallback\":\"Enabled\"}}"` (JSON text)
    (0.4–0.7; lower for denser meshes).
 2. `EditorToolset.StaticMeshToolset.GetVertexCount(mesh, lodIndex=0)` — it rebuilds immediately. Aim for **≤ 27,000** for margin;
    still too high → lower the percent and repeat.
@@ -38,7 +38,7 @@ Never decimate or re-import the source, and never turn Nanite off for this.
 
 One Epic `execute_python` script (`await call_tool(...)`, `epic_mcp`: Batching):
 
-- `EditorToolset.AssetToolset.FindAssets(filter={"folderPath": "/<project mount guid>", "assetType": "StaticMesh"})`. The mount
+- `EditorToolset.AssetToolset.FindAssets(filter={"folderPath": "/<project mount guid>", "assetType": {"refPath": "/Script/Engine.StaticMesh"}})`. The mount
   is the **project GUID path** (e.g. `/2d01d3f6-.../`), not `/Game` or `/<ProjectName>`; take it
   from `get_project_info().content_root`.
 - `StaticMeshToolset.GetVertexCount` on each; fix those **> 27,000** as above, then save.

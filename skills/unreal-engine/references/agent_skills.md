@@ -66,8 +66,8 @@ python Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/toolset_regist
 
 A `UAgentSkill` instance saved as a Content Browser asset, via `AgentSkillToolset` (always `ListSkills` first):
 
-- **Create:** `CreateSkill` — `FolderPath` (Content Browser folder, e.g. `/Game/Skills/`), `AssetName` (PascalCase, e.g. `MyWorkflowSkill`), `Description`, `Details` (an `FAgentSkillDetails` with `Instructions`).
-- **Update:** `UpdateSkill` — `SkillPath` (e.g. `/Game/Skills/MyWorkflowSkill.MyWorkflowSkill_C`), `Description`, `Details`.
+- **Create:** `CreateSkill` — `folderPath` (Content Browser folder, e.g. `/Game/Skills/`), `assetName` (PascalCase, e.g. `MyWorkflowSkill`), `description`, `details` (an `FAgentSkillDetails` object: `details.instructions`).
+- **Update:** `UpdateSkill` — `skillPath` (e.g. `/Game/Skills/MyWorkflowSkill.MyWorkflowSkill_C`), `description`, `details` (`details.instructions`).
 
 UEFN: only if `AgentSkillToolset` shows in `list_toolsets` (it is not in the catalog), and the folder goes under the island's `content_root`, never an invented `/Game/...`.
 

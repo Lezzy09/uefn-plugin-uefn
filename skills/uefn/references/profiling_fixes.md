@@ -70,7 +70,7 @@ function dominates. `GetVerseOutput` shows runtime errors or log spam every tick
 
 **Fix:** subscribe to events instead of polling with `Sleep`; never loop over
 every player / prop every frame; cache `GetPlayers` / lookups; spread work
-across frames. Edit with `VerseToolset`, build, `PushChanges {bVerseOnly: true}`.
+across frames. Edit with `SolarisEditor.VerseSourceEditorSubsystem`, build, `PushChanges {bVerseOnly: true}`.
 Patterns: verse `runtime_pitfalls`, `async`, `events_subscriptions`.
 
 ## Too many Scene Graph entities / components

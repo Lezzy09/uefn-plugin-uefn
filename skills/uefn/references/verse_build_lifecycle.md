@@ -147,7 +147,7 @@ The toggle only changes where your sessions run; the compiler and digests are th
 "Error getting text contents of snippet `…/Verse/X/file.verse`" — the file was deleted on
 disk while UEFN was open. Put it back, then delete it through Epic
 `SolarisEditor.VerseSourceEditorSubsystem.Delete` (it tells the build), or restart UEFN. Epic
-`VerseToolset.WriteFile` / `Delete` keep the build's file list right.
+`SolarisEditor.VerseSourceEditorSubsystem` `WriteFile` / `Delete` keep the build's file list right.
 
 ## Asset redirectors into Verse
 

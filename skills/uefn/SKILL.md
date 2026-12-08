@@ -60,7 +60,7 @@ Verse build: `workspace_list_verse_errors` → `workspace_compile_verse` → wir
 at the end of a placement batch.
 
 **Placed-device traps (HARD):**
-- **Placed values win over code defaults.** Changing an `@editable` default in Verse does not change a device already in the level — `ObjectToolset.GetProperties` (`Script`) / `get_verse_editables` the placed one and `ObjectToolset.SetProperties` (`{"Script": {…}}`) / `set_verse_editable` it too.
+- **Placed values win over code defaults.** Changing an `@editable` default in Verse does not change a device already in the level — `ObjectToolset.GetProperties` (`Script`) / `get_verse_editables` the placed one and `ObjectToolset.SetProperties` (`values` = `"{\"Script\": {…}}"`, JSON text) / `set_verse_editable` it too.
 - **Classic devices:** HUD Controller, granters, teleporters, Audio Player… — `ListClassicDeviceOptions` then `SetClassicDeviceOption`; `ObjectToolset` on the `Script` sub-object only reaches Verse `creative_device` settings.
 - **Read start-up options on every device you place or reuse** — "add to players on start", "hide player character", "enabled at game start", priority. A camera or HUD added to every player at start stays on in the hub and hides players.
 - **Some things are only device settings**, never Verse: the crosshair/reticle, minimap and other HUD parts live on the **HUD Controller** (`ListClassicDeviceOptions` → set it there). Template packs ship their own HUD — turn it off when the island has its own.

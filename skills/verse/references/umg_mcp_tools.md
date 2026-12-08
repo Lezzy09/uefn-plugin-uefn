@@ -10,7 +10,7 @@ metadata:
 ## UMG MCP tools workflow
 
 **Probe first:** `ducky_get_status` → when `epic_mcp_online` use nested `unreal__*`
-`UMGToolSet.UMGToolSet` / `MVVMToolset.MVVMToolset` / `VerseFieldsToolset.VerseFieldsToolset`
+`UMGEditor.WidgetBlueprintEditorSubsystem` / `MVVMToolset.MVVMToolset` / `VerseFieldsToolset.VerseFieldsToolset`
 (describe then call). Listener `umg_*` is second. Never `execute_python`
 `ToolsetRegistry.get_all_toolset_json_schemas()` (hard-crash).
 
@@ -20,11 +20,11 @@ Listener-backed tools gated by the **verse** Store plugin.
 
 ```
 ducky_get_status
-# epic_mcp_online → unreal__describe_toolsets({ "toolset_names": ["UMGToolSet.UMGToolSet"] })
+# epic_mcp_online → unreal__describe_toolsets({ "toolset_names": ["UMGEditor.WidgetBlueprintEditorSubsystem"] })
 umg_capabilities()   # listener second
 ```
 
-Returns class presence (`WidgetBlueprint`, `UMGToolSet`, `MVVMEditorSubsystem`, …), known UMGToolSet tool names, and notes. **Never** call from `execute_python`:
+Returns class presence (`WidgetBlueprint`, `MVVMEditorSubsystem`, …), the known tool names of Epic's `UMGEditor.WidgetBlueprintEditorSubsystem`, and notes. **Never** call from `execute_python`:
 
 - `ToolsetRegistry.get_all_toolset_json_schemas()`
 - `ToolsetRegistry.get_toolset_json_schema(...)`
@@ -50,7 +50,7 @@ Also: `uefn_editor_python_hints(topic="umg")`.
 | `bind_verse_field` | Verse field → widget property; `mode` OneWayToDestination (default) / TwoWay / OneTime… |
 | `bind_widget_event` | Custom Button `OnButtonClicked` / `OnButtonHighlight` / `OnButtonUnhighlight` → a Verse field (event, bool or int). `OnClicked` fails to compile and is remapped. Reaches into a child: `Main_Button.OnButtonClicked`. A path that binds nothing raises; a repeat returns `already_bound`; `sends` is what the event passes (new bindings send 0) |
 | `list_widget_bindings` | Property `bindings` and click `events` (source path → field, `sends`) |
-| `set_widget_property` | Any property on a widget, slot or class default object (Epic ObjectTools). `listed_properties` gives each value format; a wrong name fails |
+| `set_widget_property` | Any property on a widget, slot or class default object (Epic `ObjectToolset`). `listed_properties` gives each value format; a wrong name fails |
 | `list_bindable_properties` | Destination and event names |
 
 ### Recommended agent flow
@@ -75,7 +75,8 @@ Follow `verse_ui_kit` for what to build; this is the tool order.
 writeAccess, bIsVar}`, EditVerseField, DuplicateVerseField, RemoveVerseField, ListVerseFields,
 GetSupportedVerseFieldTypes, BindWidgetPropertyToVerseField), `MVVMToolset` (CreateViewBinding,
 CreateViewEventBinding, SetBindingMode, RemoveWidgetViewBinding, ListWidgetViewEvents, ViewModels,
-FixupMVVMData), `UMGToolSet` (AddWidget, WrapWidgets, MoveWidget, RenameWidget, Replace…,
+FixupMVVMData), `UMGEditor.WidgetBlueprintEditorSubsystem` (CreateAndAddWidget with `widgetBlueprint`,
+`widgetClass`, `widgetDisplayName`, `parentWidget`, `childIndex`; WrapWidgets, MoveWidget, RenameWidget, Replace…,
 Add/Move/RemoveUIComponent, CompileWidgetBlueprint), `WidgetAnimationToolset` (create, rename,
 length, AddWidgetToAnimation, RemoveWidgetBinding — older-build fixed it returning true for a binding
 that did not exist). Full list: uefn `epic_mcp`. Prefer the Ducky tools above; they compile and

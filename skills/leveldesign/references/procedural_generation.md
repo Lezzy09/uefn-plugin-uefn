@@ -24,7 +24,7 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
   skill names one) and edit the copy. Author from scratch only when nothing is close.
 - **Reusable PCG tools:** save a graph (plus its parameters) as an asset in the project
   and reuse it across islands — one graph, many instances with different params/seeds.
-- **Graph editing IS exposed** through Epic MCP `PCGToolset.PCGToolset` (30 tools),
+- **Graph editing IS exposed** through Epic MCP `PCGToolset.PCGToolset` (32 tools),
   called with `unreal__call_tool("PCGToolset.PCGToolset", "<tool>", {...})`. Read the
   argument names from `unreal__describe_toolsets` once; don't guess them.
 - **Epic's PCG agent skills ship in the editor.** Before any PCG work:
@@ -59,7 +59,7 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
    **Attribute names:** set `OutputAttributeName`; downstream `InputSource` = `PCGBegin(name)PCGEnd`
    (an unnamed output is `None`).
 3. **Place + run:** `SpawnGraphInstance{graph, name, transform (scale {25,25,10} default), jsonParams}`.
-   Use the **returned** actor ref (its name gets a random suffix). Then `ExecuteGraphInstance{pCGVolume}`:
+   Use the **returned** actor ref (its name gets a random suffix). Then `ExecuteGraphInstance{executionSource}` with that ref:
    `[]` means success. A seed is a node param (`samplingSeed`, `seed`) unless you exposed it with SetGraphParams;
    only exposed params can be set with `SetGraphInstanceParams`.
 4. **Inspect / fix:** `GetGraphStructure`, `GetNodeInfo`, `GetNodeDataView` (points a

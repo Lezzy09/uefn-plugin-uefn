@@ -1,5 +1,5 @@
 ---
-description: "Nested Epic UEFN MCP — Settings label, Editor Settings (Start/Stop, config setup), the bridge meta-tools, key toolsets (~180 toolsets in UEFN 44, renamed on older builds — full catalog in epic_toolsets), placing devices, batching with execute_python"
+description: "Nested Epic UEFN MCP — Settings label, Editor Settings (Start/Stop, config setup), the bridge meta-tools, key toolsets (about 100 toolsets in UEFN 44, renamed on older builds — full catalog in epic_toolsets), placing devices, batching with execute_python"
 metadata:
   order: 0
   label: "Epic UEFN MCP"
@@ -40,7 +40,7 @@ If you only see a title-cased **Unreal-Mcp** as Custom, refresh/update the app �
 - MCP settings moved from Project Settings to **Editor Settings** — no per-project enable any more; one setting covers every island.
 - Editor Settings has **Start / Stop** MCP controls and a **config setup button** that writes the client config for supported models (same as `ModelContextProtocol.GenerateClientConfig`).
 - Fixed: MCP did not start by default when the editor launched. In older builds a dead `:8000` right after launch was this bug; now check Editor Settings → MCP → Start.
-- The server now sends **server instructions** on `initialize`, and tools can return **image content** (e.g. `SceneCaptureToolset.Capture`, `EditorAppToolset.CaptureViewport`) instead of a file path only.
+- The server now sends **server instructions** on `initialize`, and tools can return **image content** (e.g. `SceneCaptureToolset.Capture`, `EditorAppToolset.CaptureEditorImage`) instead of a file path only.
 
 Check health: `ducky_get_status` → `epic_mcp_online` (a TCP probe, not a session guarantee). If an `unreal__*` call errors or the tools are missing: retry once, then degrade to the closest Ducky tool (`spawn_actor` for props/Verse devices, `workspace_*`, `wire_verse_*`) and finish the task — never "offline → stop". Mention `epic_mcp_setup_steps` in one line after the work is done.
 
@@ -71,12 +71,12 @@ Epic does **not** expose flat `unreal__<tool>` names. Every editor Epic call is:
 | Actors / levels / assets | `EditorToolset.ActorToolset`, `EditorToolset.LevelToolset`, `EditorToolset.AssetToolset` | Fortnite catalog props: **`LevelToolset.AddToSceneFromClass`** with `actorType.refPath` = Content Drawer `Package.Asset_C` (+ `name`, `xform`). **Never** `AddToSceneFromAsset` on `/Game/Creative` (creates `FortStaticMeshActor`, cook-fails). Skip `StaticMesh` / `/BakeData/` / `/HLOD/` / `SM_*` / `…/Meshes/`. The older-build snake_case names no longer exist (rename table: `epic_toolsets`). |
 | Materials | `EditorToolset.MaterialToolset` (+ `MaterialInstanceToolset`, `CurveAtlasToolset`) | Epic material graph when preferred |
 | PCG | `PCGToolset.PCGToolset`, `PCGToolset.PCGSpatialToolset` | `CreateGraph`, `AddNode`, `ConnectNodePins`, `SpawnGraphInstance`, `ExecuteGraphInstance`; `RunPCGInstantGraph` must be called directly, not from an `execute_python` script |
-| Sequencer | `animation_toolset.toolsets.*` (7 toolsets) | cinematics, keyframes, control rig, outliner, conditions, custom bindings, FBX import/export |
+| Sequencer | `LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary`, `LevelSequenceEditor.LevelSequenceEditorSubsystem`, `SequencerScripting.MovieScene*Extensions` (sequence, binding, track, section, condition…), `SequencerScriptingEditor.SequencerToolsFunctionLibrary`, `ControlRigEditor.ControlRigSequencerEditorLibrary` | `CreateLevelSequence`, `OpenLevelSequenceAsync`, `AddActors`, `CreateCameraBinding`, `AddTrack` / `AddSection` / `AddFloatKey`, `ConvertToCustomBinding`, Control Rig keys, `ImportLevelSequenceFBX` / `ExportAnimSequence` (animation `sequencer_cinematics`) |
 | Audio | `EditorToolset.SoundWaveToolset`, `MetaSoundToolset.MetaSoundAuthoringToolset` | `ImportFile` → preset builders → `BuildToAsset` (fails now: set the SoundWave on the Audio Player device instead; `audio_metasound`) |
 | Profiling | `SpatialProfilerToolset.ProfilerToolset`, `InsightsToolset.*` | needs a running session; see `profiling` |
 | Niagara | `NiagaraToolsets.NiagaraToolset_System` (+ Component / Assets / Info) | Epic Niagara assembly |
-| UMG | `UMGToolSet.UMGToolSet`, `MVVMToolset.MVVMToolset`, `VerseFieldsToolset.VerseFieldsToolset`, `WidgetAnimationToolset.WidgetAnimationToolset`, `WidgetStaticAnalysisToolset` (`DescribeWidget`, `GetWidgetTreeDepth`), `UMGToolSet.UMGDebugToolSet` | widget tree + MVVM; Verse `event` fields (verse `umg_verse_field_events`). What to build: Epic's Verse UI Kit rules — verse `verse_ui_kit` (custom kit buttons only; `AssetToolset.SaveAsset(assetPath)` per asset) |
-| Logs | `ConsoleToolset.LogsToolset` (was `EditorToolset.LogsToolset`) | `GetLogEntries(category, pattern, maxEntries)`, `GetLogCategories`, `Get/SetVerbosity` — compile results, Content Pre-Checks |
+| UMG | `UMGEditor.WidgetBlueprintEditorSubsystem`, `MVVMToolset.MVVMToolset`, `VerseFieldsToolset.VerseFieldsToolset`, `WidgetAnimationToolset.WidgetAnimationToolset`, `WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset` (`DescribeWidget`, `GetWidgetTreeDepth`), `UMGEditor.UMGDebuggerSubsystem` | widget tree + MVVM; Verse `event` fields (verse `umg_verse_field_events`). What to build: Epic's Verse UI Kit rules — verse `verse_ui_kit` (custom kit buttons only; `AssetToolset.SaveAsset(assetPath)` per asset) |
+| Logs | `ConsoleToolset.LogsToolset` (was `EditorToolset.LogsToolset`) | `GetLogEntries(logCategory, pattern, maxEntries)`, `GetLogCategories`, `Get/SetVerbosity` — compile results, Content Pre-Checks |
 | Data / curve tables | `EditorToolset.DataTableToolset`, `EditorToolset.CurveTableToolset` | `GetSchema`, `GetRows`, `SetRows`, `AddRows`, `ImportFile`… |
 | Meshes / textures / primitives | `EditorToolset.StaticMeshToolset`, `.SkeletalMeshToolset`, `.TextureToolset`, `.PrimitiveToolset` | inspect / edit mesh, bones, sockets, collision complexity, import/export textures |
 | Physics assets | `PhysicsToolsets.PhysicsAssetToolset` | create and edit Physics Assets |
@@ -91,7 +91,7 @@ Always `describe_toolsets` before first call in a session if arguments are uncle
 
 1. `CreativeDeviceSubsystem.ListDeviceAssets({"nameFilter": "Button"})` → the device's `assetPath`.
 2. `EditorToolset.LevelToolset.AddToSceneFromAsset({"assetPath": <assetPath>, "name": "Btn_Start", "xform": {"translation": {x, y, z}, "rotation": {...}}})` — Epic's device path (`assetPath` is the `PID_*` asset `ListDeviceAssets` gives, outside `/Game/Creative`). No scale.
-3. Check the result is the device: `ObjectToolset.GetClass(actor)` must not be `FortStaticMeshActor`.
+3. Check the result is the device: `ObjectToolset.GetClass({"instance": <actor ref>})` must not be `FortStaticMeshActor`.
    If it is, delete it and place the `…_C` class with `AddToSceneFromClass` (`actorType`) instead.
 4. Verse device: `SetClassicDeviceOption` (`VisibleInGame`, `False`; it is `True` when placed) and read it back.
    Use an option's `name` (`ZoneWidth`), never its `displayName`: that one is in the editor's language.
@@ -102,9 +102,9 @@ Always `describe_toolsets` before first call in a session if arguments are uncle
 for props and custom assets only.
 
 **Verse `creative_device` settings (`@editable`):** they live on the device's `Script`
-sub-object. `ObjectToolset.GetProperties({"instance": device, "properties": ["Script"]})`
+sub-object. `ObjectToolset.GetProperties({"instance": {"refPath": <device>}, "properties": ["Script"]})`
 gives the Script object's path (list / get its settings on it);
-`ObjectToolset.SetProperties({"instance": device, "values": "{\"Script\": {\"MaxScore\": 10}}"})`
+`ObjectToolset.SetProperties({"instance": {"refPath": <device>}, "values": "{\"Script\": {\"MaxScore\": 10}}"})`
 (`values` is JSON **text**; in an `execute_python` script pass `values=json.dumps({...})`)
 sets them through the device, bounds enforced. A `Script` that reads back null means
 the project's Verse is not built: build it (`VerseSourceEditorSubsystem.BuildAll`),

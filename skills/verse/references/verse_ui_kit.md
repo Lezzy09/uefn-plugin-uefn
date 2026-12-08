@@ -183,7 +183,7 @@ Verified in UEFN (Oct 16 2026) with the Ducky tools, on stand-in kit buttons (a 
 - Some overrides save and compile but fail asset validation: `isFocusable` on buttons, `Margin` on text blocks. Pad the slot instead.
 - Text blocks: the palette `Text` class. The tools add an `Image` and `ReplaceWidgetWithTemplate` it with `/Game/Valkyrie/UMG/UEFN_TextBlock.UEFN_TextBlock_C`. `build_widget_tree`'s `properties.text` writes localizable text with a fresh key. A `notes` entry "text: saved as a plain string, not localizable" means it could not — set it again. To set or change text later: `set_widget_property(widget_path, <text widget ref>, {"Text": "NSLOCTEXT(\"\", \"<unique 32-hex key>\", \"Play\")"})` — a new 32-hex key per text.
 - Desired focus: `set_widget_property(widget_path, "<package>.Default__<Name>_C", {"DesiredFocusWidget": {"widgetName": "ToggleButton1"}})` — the class default object, value `{"widgetName": <child name>}`.
-- `set_widget_property` fails with "Toolset 'ObjectTools.ObjectTools' not found" on older Ducky builds. Then call Epic's tool yourself: `unreal__call_tool(toolset_name="EditorToolset.ObjectToolset", tool_name="SetProperties", arguments={"instance": {"refPath": <ref>}, "values": "<JSON object as a string>"})`, then `UMGToolSet` `CompileWidgetBlueprint` and `save_asset` the widget. On those builds `build_widget_tree` text is a plain string: set every label this way.
+- `set_widget_property` fails with "Toolset 'ObjectTools.ObjectTools' not found" on older Ducky builds. Then call Epic's tool yourself: `unreal__call_tool(toolset_name="EditorToolset.ObjectToolset", tool_name="SetProperties", arguments={"instance": {"refPath": <ref>}, "values": "<JSON object as a string>"})`, then `UMGEditor.WidgetBlueprintEditorSubsystem.CompileWidgetBlueprint` (`widgetBlueprint`) and `save_asset` the widget. On those builds `build_widget_tree` text is a plain string: set every label this way.
 - Renaming a named slot drops the content every parent put in it. Note each parent's content first and put it back after; never save a parent while its slot content is missing.
 - A call that hangs for minutes usually means an editor dialog is open (often revision control). Ask the user to check the editor (`uefn_popups` lists open dialogs).
 
@@ -205,7 +205,7 @@ Verified in UEFN (Oct 16 2026) with the Ducky tools, on stand-in kit buttons (a 
 
 Some values can only be set in the UEFN editor's panels. Do everything else, then list each one for the user with the widget, the binding and the value. Check first whether your tools can set it now.
 
-- The number each child sends on a shared event (`Param0` in View Bindings; new bindings send 0). No tool can set it: the event's saved pins are read-only to Python and to ObjectTools. Name each binding from `list_widget_bindings` → `events` and the number it must send.
+- The number each child sends on a shared event (`Param0` in View Bindings; new bindings send 0). No tool can set it: the event's saved pins are read-only to Python and to `ObjectToolset`. Name each binding from `list_widget_bindings` → `events` and the number it must send.
 - Conversion-function values, e.g. `Conv_IntegerToBoolInterval` bounds or a `Conv_SetScalarParameter` parameter name (View Bindings).
 - Default values of `message` fields (Details panel).
 - Keyframes in widget animations (Animations panel) when `add_animation_keys` can't reach the track.

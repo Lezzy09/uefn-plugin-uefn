@@ -26,6 +26,7 @@ names listed. Inside an `execute_python` script, `get_symbol("Toolset.Tool")` re
 | Creative device catalog, classic device options, event bindings | `CreativeDeviceTools.CreativeDeviceSubsystem` |
 | Sessions, game start/stop, client log, Verse output, memory | `ValkyrieFortniteToolset` (Session, MemoryCalculation) |
 | Scene Graph entities, components, prefabs | `EntityEditor.SceneGraphEditorSubsystem` |
+| Canvas (in-editor AI Cards: images, 3D meshes, outfits, textures) & custom BYOK providers | `CanvasToolset.CanvasCardToolset`, `CanvasToolset.CanvasToolset`, `BYOKGenericProvider.BYOKAuthoringLibrary` (`canvas` skill) |
 | Verse files and build | `SolarisEditor.VerseSourceEditorSubsystem` |
 | Verse tags on actors | `VerseTagsEditor.VerseTagsEditorSubsystem` |
 | Batching tool calls, Python | `PythonScriptingTools.execute_python` (`epic_mcp`: Batching) |
@@ -60,3 +61,4 @@ names listed. Inside an `execute_python` script, `get_symbol("Toolset.Tool")` re
   acquire or check you can capture, sample, stop.
 - **Verse field types** for UMG bindings are a short list (ask the Verse fields toolset); event
   fields take at most one simple parameter. Details: verse `umg_verse_field_events`.
+- **Canvas (Cards mode):** use `CanvasToolset.CanvasCardToolset` for Cards (`AddCard`, `RunCard`, `RefineCard`, `SaveCardToContent`, `GetCardImages`) and `CanvasToolset.CanvasToolset` for `CreateCanvas`, `ListBackends`, and result/provenance reads. Never use `CanvasToolset.Run`, `PromoteResult`, or `ObjectToolset.SetProperties` on UEFN Cards; `RunCard`/`RefineCard` on generators are billed and take ~2 min for meshes (never rerun blindly). Details: `canvas` skill.

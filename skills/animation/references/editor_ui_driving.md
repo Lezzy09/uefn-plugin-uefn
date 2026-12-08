@@ -31,11 +31,11 @@ Never hand an animation step to the person. Use the tool if there is one; if it 
 | Additive Local Space | `set_anim_additive_type` | Right-click clip → **Asset Actions → Edit Selection in Property Matrix** → **Additive Anim Type → Local Space** → Save |
 | Hand-keyed clip | `create_anim_sequence`, `set_anim_bone_keys` | — |
 | Animated Mesh device | `configure_animated_mesh` | Details → Skeletal Mesh, Animation, Loop, Play Rate |
-| Player Reference / Cinematic device options | Epic `DeviceToolset.SetDeviceProperty` (`ListClassicDeviceOptions` / `SetClassicDeviceOption`) | Details: Hologram Strength 0, Show Base off; Sequence, Loop Playback, Visibility |
+| Player Reference / Cinematic device options | Epic `CreativeDeviceSubsystem` `ListClassicDeviceOptions` / `SetClassicDeviceOption` | Details: Hologram Strength 0, Show Base off; Sequence, Loop Playback, Visibility |
 | Camera Cut **Can Blend** | none (UI only, `sequencer_cinematics`) | Right-click **Camera Cuts** track → **Can Blend** |
 | Verse sees a new clip | `workspace_compile_verse` (Assets digest refresh) | — |
 
-`unreal__describe_toolset` before the first Epic call each session for argument names, and
+`unreal__describe_toolsets` before the first Epic call each session for argument names, and
 look for a `layered` / `additive` argument on `find_or_create_track` before clicking.
 
 ## The click loop (UEFN must be open, person told first)

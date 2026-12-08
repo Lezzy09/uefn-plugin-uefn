@@ -20,7 +20,7 @@ Listener-backed tools gated by the **verse** Store plugin.
 
 ```
 ducky_get_status
-# epic_mcp_online → unreal__describe_toolset({ "toolset_name": "UMGToolSet.UMGToolSet" })
+# epic_mcp_online → unreal__describe_toolsets({ "toolset_names": ["UMGToolSet.UMGToolSet"] })
 umg_capabilities()   # listener second
 ```
 
@@ -57,7 +57,7 @@ Also: `uefn_editor_python_hints(topic="umg")`.
 
 Follow `verse_ui_kit` for what to build; this is the tool order.
 
-1. `ducky_get_status`. Epic `unreal__*` when `epic_mcp_online`. Listener tools otherwise. Tool coverage changes between UEFN versions — `unreal__describe_toolset` before deciding a tool can't do something.
+1. `ducky_get_status`. Epic `unreal__*` when `epic_mcp_online`. Listener tools otherwise. Tool coverage changes between UEFN versions — `unreal__describe_toolsets` before deciding a tool can't do something.
 2. Find the Verse UI Kit: `search_assets("UW_Button_Basic")` (kit root = the path up to `/VerseUIKit/`). Start from its `UW_*_Example` screen or composite.
 3. Look before you change: `get_widget_blueprint_info`, `list_verse_fields`, `list_widget_bindings` on every widget you will touch; `get_referencers` before editing a kit widget (ask the user first).
 4. `list_widget_classes` (kit widgets come back as `UW_*_C` paths).
@@ -96,7 +96,7 @@ Never `get_editor_property` on `WidgetTree`. Never dump a toolset JSON schema. N
 
 Epic's own tools, when you call them through `unreal__call_tool`:
 
-- `EditorToolset.ObjectToolset` (older-build `editor_toolset.toolsets.object.ObjectTools`): `ListProperties` before `SetProperties` (`instance` + `values` as a JSON string; confirm the argument names with `unreal__describe_toolset`). A wrong property name fails the call.
+- `EditorToolset.ObjectToolset` (older-build `editor_toolset.toolsets.object.ObjectTools`): `ListProperties` before `SetProperties` (`instance` + `values` as a JSON string; confirm the argument names with `unreal__describe_toolsets`). A wrong property name fails the call.
 - Save with `EditorToolset.AssetToolset` `SaveAsset` for each path you changed (older-build `save_assets`, where an empty list saved every unsaved asset in the project, including other people's work).
 - Overrides that save and compile but fail asset validation: `isFocusable` on buttons, `Margin` on text blocks. Pad the slot instead.
 - A call that hangs for minutes usually means an editor dialog is open (often revision control) — ask the user to check the editor.

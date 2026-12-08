@@ -15,7 +15,7 @@ metadata:
 # Verse — writing code for UEFN
 
 Source files are read and written with `workspace_*` (offline OK). In-editor build /
-file ops when Epic MCP is online: `VerseToolset.VerseToolset` (was `ValkyrieToolset.VerseToolset`) (`BuildAll`, …).
+file ops when Epic MCP is online: `SolarisEditor.VerseSourceEditorSubsystem` (was `SolarisEditor.VerseSourceEditorSubsystem`) (`BuildAll`, …).
 Placing devices and wiring `@editable` refs is **serial** — one heavy editor call per
 message, never `_v2` copies of a device (`skill_read_subskill("uefn", "verse_devices")`).
 

@@ -15,7 +15,7 @@ stale with every Fortnite update.
 1. `verse_digest_changes()` lists what the newest build on this PC added, removed and changed
    in the Verse API, and what is no longer experimental. Use it first, every time.
 2. `get_verse_api("<name>")` for a definition; `unreal__list_toolsets` /
-   `unreal__describe_toolset` for the Epic MCP tools that exist right now.
+   `unreal__describe_toolsets` for the Epic MCP tools that exist right now.
 3. A name with `@experimental` above it in the digest blocks publishing. No page here decides
    that: the digest does.
 4. When the user pastes release notes, map each item to a row below or to a skill with
@@ -85,12 +85,14 @@ stale with every Fortnite update.
 
 | Change | Skill |
 | --- | --- |
-| **Toolsets renamed (breaking):** `editor_toolset.toolsets.{actor,asset,scene,…}` → `EditorToolset.{Actor,Asset,Level,…}Toolset` with PascalCase tools (`SceneTools.add_to_scene_from_class` → `LevelToolset.AddToSceneFromClass`, arg `actorType`); `ValkyrieToolset.{Device,Session}Toolset` → `ValkyrieFortniteToolset.*`; `VerseToolset.VerseToolset`; `ConsoleToolset.LogsToolset`; Python toolset `EnablePythonForMainProject` | uefn `epic_toolsets` (rename table), `epic_mcp` |
+| **Toolsets renamed (breaking):** `editor_toolset.toolsets.{actor,asset,scene,…}` → `EditorToolset.{Actor,Asset,Level,…}Toolset` with PascalCase tools (`SceneTools.add_to_scene_from_class` → `LevelToolset.AddToSceneFromClass`, arg `actorType`); `ValkyrieToolset.{Device,Session}Toolset` → `ValkyrieFortniteToolset.*`; `SolarisEditor.VerseSourceEditorSubsystem`; `ConsoleToolset.LogsToolset`; Python toolset `EnablePythonForMainProject` | uefn `epic_toolsets` (rename table), `epic_mcp` |
 | New toolsets: PCG + PCGSpatial, 7 Sequencer, MetaSound authoring, SoundWave, Prefab, Scene Capture, Curve Atlas, Player State, Insights (Target / Timing / Memory Snapshot), Spatial Profiler, UMG Debug, Widget Static Analysis, Agent Skills, Python Scripting, Geometry | uefn `epic_toolsets` |
 | **Profiling via MCP**: Timing / Verse Insights, Memory Snapshot, Spatial Profiler | uefn `profiling`, `profiling_mcp`, `profiling_fixes` |
 | Cinematics (Sequencer), MetaSound audio, IK Retargeter (in the notes; no IK Retargeter toolset in the live list) | uefn `epic_toolsets`; animation; uefn `audio_metasound`, `creative_devices` (audio) |
-| Exec Python vs programmatic toolset (Ducky: `execute_python` stays last resort) | uefn `epic_mcp_ops` |
-| Classic devices in DeviceToolset: `ListClassicDeviceOptions` / `SetClassicDeviceOption`; `SetDeviceProperty` is Verse-device only | uefn `epic_mcp_ops`, `creative_devices` |
+| Batching through `execute_python` + `call_tool` (44.00 removed `ProgrammaticToolset`; raw `unreal` Python stays last resort) | uefn `epic_mcp`, `epic_mcp_ops` |
+| **44.00 device tools:** `CreativeDeviceTools.CreativeDeviceSubsystem` (`ListDeviceAssets`, classic options, event bindings); placing = `LevelToolset.AddToSceneFromAsset`; Verse device settings = `ObjectToolset` on `Script`; `PlaceDevice` / `Get/Set/ListDeviceProperties` removed | uefn `epic_mcp`, `creative_devices` |
+| **44.00 renames:** `SolarisEditor.VerseSourceEditorSubsystem` (was `VerseToolset.VerseToolset`, `Grep` → `SearchFiles`), `EntityEditor.SceneGraphEditorSubsystem` (was Entity / Prefab toolsets, `FindEntities` → `ListEntities`, component properties via `ObjectToolset`), meta-tools `describe_toolsets` / `describe_tools`; unknown arguments are refused | uefn `epic_mcp`, `epic_toolsets`; scenegraph `editor_tools` |
+| **44.00 new toolsets:** Verse tags (`VerseTagsEditor.VerseTagsEditorSubsystem`), Memory Calculation, WidgetFinder, Input (PIE input), PCG editor subsystem, Unreal Assistant context, 51 Epic agent skills (`AgentSkillToolset.ListSkills`) | uefn `epic_toolsets` |
 | MCP settings in **Editor Settings** (not per project), Start / Stop, config setup button, server instructions, image content, auto-start fix | uefn `epic_mcp` |
 
 ## Publishing and Creator Portal

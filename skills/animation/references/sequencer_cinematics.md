@@ -37,7 +37,7 @@ Epic ships 7 Sequencer toolsets (Python-backed: check
 | `…import_export.SequencerImportExportTools` | `import_fbx`, `export_anim_sequence`, `link_anim_sequence` |
 | `…outliner.SequencerOutlinerTools`, `…conditions.SequencerConditionTools` | mute/solo/lock nodes; section/track conditions |
 
-Full tool list: `unreal__describe_toolset`. Camera cuts no longer need `execute_python`:
+Full tool list: `unreal__describe_toolsets`. Camera cuts no longer need `execute_python`:
 `create_camera` → `set_camera_cut_binding`. VFX activated through Sequencer now play (fixed).
 
 ## Create sequence + bind actors
@@ -90,9 +90,9 @@ APIs aren't exposed in your build, place actors and bind them (possessable).
 
 Playback is **not** "press play in Sequencer" for players — it's the device:
 
-1. Place **Cinematic Sequence** device (`get_all_actors(label_filter=…)` (or Epic `DeviceToolset`) / Creative device list).
-2. Set Sequence asset to `LS_Intro` (Epic `DeviceToolset` `GetDeviceProperties` →
-   Epic `DeviceToolset` `SetDeviceProperty` — use real field names from inspect).
+1. Place **Cinematic Sequence** device (`get_all_actors(label_filter=…)` (or Epic `CreativeDeviceSubsystem`) / Creative device list).
+2. Set Sequence asset to `LS_Intro` (Epic `CreativeDeviceSubsystem` `ListClassicDeviceOptions` →
+   `SetClassicDeviceOption` — use real option names from the list).
 3. **Auto Start off** unless intentional; one authoritative trigger (Verse or wire).
 4. Ending camera shots: prefer **Pause at end** over Stop (stuck-camera bugs).
 5. Props that should stay where the anim ended: When Finished → **Keep State**.
@@ -172,7 +172,7 @@ Import → MetaSound → device, all by MCP:
    `BuildToAsset`. Edit an existing one: `FindMetaSoundAssets` → `AttachBuilderToAsset`
    → `SetDefaults` → `CommitBuilderToAsset` → `DetachBuilderFromAsset`.
 3. Play it with an **Audio Player** device (music, ambience, loops, one-shots); set the
-   asset with `DeviceToolset.SetDeviceProperty`. Streaming-sound subtitles now wait for
+   asset with `CreativeDeviceSubsystem.SetClassicDeviceOption`. Streaming-sound subtitles now wait for
    the sound to start.
 
 ## FX and sound tracks in a sequence

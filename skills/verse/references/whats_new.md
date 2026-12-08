@@ -42,7 +42,7 @@ exist" were copied from Epic pages or guessed by agents and fail with E3506.
 ### Items, weapons, abilities
 
 - **Punch / FPS melee** = grant `Unarmed_Creative_V1_Common{}` and place
-  `gameplay_camera_first_person_device` with Epic `PlaceDevice`. → scenegraph `itemization`
+  `gameplay_camera_first_person_device` with Epic `ListDeviceAssets` → `AddToSceneFromAsset`. → scenegraph `itemization`
 - **Ability templates**: `x := class(fort_template_ability):` (no type arguments),
   `Targets := array{…}` (`Any` → list `Neutral` etc.); `ability_context.Instigator` and
   projectile `GetInstigator[]` are `entity` (cast `agent[...]`); `Ability.Use(...)` is

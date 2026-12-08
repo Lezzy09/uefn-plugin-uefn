@@ -1,5 +1,5 @@
 ---
-description: "ValkyrieValidator_StaticMesh 'Vertex count of LOD0 of this Static Mesh's render data is too high (30,000)' blocks launch even with Nanite on — the Nanite fallback mesh is counted; set fallbackTarget PercentTriangles with EditorToolset.ObjectToolset.SetProperties (was ObjectTools.set_properties), find every offender with one execute_tool_script"
+description: "ValkyrieValidator_StaticMesh 'Vertex count of LOD0 of this Static Mesh's render data is too high (30,000)' blocks launch even with Nanite on — the Nanite fallback mesh is counted; set fallbackTarget PercentTriangles with EditorToolset.ObjectToolset.SetProperties (was ObjectTools.set_properties), find every offender with one execute_python script"
 metadata:
   order: 22
   label: "Validator: Vertex count of LOD0 too high (Nanite)"
@@ -36,7 +36,7 @@ Never decimate or re-import the source, and never turn Nanite off for this.
 
 ## Find every offender in one pass
 
-One `ProgrammaticToolset.execute_tool_script`:
+One Epic `execute_python` script (`await call_tool(...)`, `epic_mcp`: Batching):
 
 - `EditorToolset.AssetToolset.FindAssets(filter={"folderPath": "/<project mount guid>", "assetType": "StaticMesh"})`. The mount
   is the **project GUID path** (e.g. `/2d01d3f6-.../`), not `/Game` or `/<ProjectName>`; take it

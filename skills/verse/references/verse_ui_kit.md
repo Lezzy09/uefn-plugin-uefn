@@ -28,7 +28,7 @@ No kit in the project yet: a UEFN `CustomButton` with your own image slots (`umg
 
 1. **Find the kit.** `search_assets("UW_Button_Basic")`. The path up to `/VerseUIKit/` is the kit root. UEFN mounts projects under their own root, not `/Game`. Verse names the same folders as modules: `VerseUIKit.Widgets.Buttons.ToggleButton`.
    Not found: tell the user the project has no Verse UI Kit and ask them to add it. Never copy or imitate kit widgets by hand. Until it is added, build with UMG Custom Buttons by these same rules (`umg_widgets`).
-2. **Check the tools.** `ducky_get_status` → `epic_mcp_online`. With UEFN open and Epic's editor tools online you edit widgets, bindings and materials yourself (*Editor steps*). Without them, write the Verse and give the user numbered steps for the UMG work. Tool coverage changes between UEFN versions: check `unreal__describe_toolset` before deciding a tool can't do something. Server unreachable: tell the user — don't treat the task as unsupported.
+2. **Check the tools.** `ducky_get_status` → `epic_mcp_online`. With UEFN open and Epic's editor tools online you edit widgets, bindings and materials yourself (*Editor steps*). Without them, write the Verse and give the user numbered steps for the UMG work. Tool coverage changes between UEFN versions: check `unreal__describe_toolsets` before deciding a tool can't do something. Server unreachable: tell the user — don't treat the task as unsupported.
 3. **Look before you change.** Read the widget's tree, Verse fields and bindings first: `get_widget_blueprint_info`, `list_verse_fields`, `list_widget_bindings`.
 4. **Start from an example.** Every kit widget has a working example: a `UW_*_Example` screen (or the composite itself) and a Verse class in `Verse/<Category>/*_example.verse` under the kit root. Copy one into your folder (`duplicate_asset`); never start blank.
 
@@ -174,7 +174,7 @@ Ducky's UMG tools wrap Epic's editor toolsets and compile + save each widget the
 | Screens that use a kit widget | `get_referencers` | — |
 | Set a property | `set_widget_property` (lists the real names first) | `EditorToolset.ObjectToolset`: `ListProperties`, then `SetProperties` |
 | Save | `save_asset(path)` for each asset you changed | `EditorToolset.AssetToolset` `SaveAsset` per path (older-build `save_assets`: an **empty list saved every unsaved asset in the project**) |
-| Build Verse | `workspace_compile_verse` | `VerseToolset` `BuildAll` |
+| Build Verse | `workspace_compile_verse` | `VerseSourceEditorSubsystem` `BuildAll` |
 | Asset validation | `validate_uefn_asset` | — |
 
 Verified in UEFN (Oct 16 2026) with the Ducky tools, on stand-in kit buttons (a Custom Button inside a child widget): text, desired focus and the click bindings in the recipe all survive compile, save and reload.

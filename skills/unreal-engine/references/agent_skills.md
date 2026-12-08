@@ -30,7 +30,7 @@ Adapted from Epic `skills/unreal-skill` (MIT). An Agent Skill is a named bundle 
 ## Structure
 
 - **Description** — loaded at discovery, before the body. One or two sentences: what it covers, when it applies.
-- **Instructions** — the payload the agent follows when the skill is active. Assume the agent discovers tools at runtime (`list_toolsets` / `describe_toolset` / `call_tool`); never hardcode a toolset list.
+- **Instructions** — the payload the agent follows when the skill is active. Assume the agent discovers tools at runtime (`list_toolsets` / `describe_toolsets` / `call_tool`); never hardcode a toolset list.
 
 ## Python skills
 

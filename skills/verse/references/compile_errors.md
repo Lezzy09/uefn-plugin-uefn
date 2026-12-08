@@ -292,7 +292,7 @@ A function-typed **parameter** passed to `Subscribe` on an interface-typed
 ### 3000 — "Error getting text contents of snippet `…/Verse/X/file.verse`"
 
 A `.verse` file was deleted on disk while UEFN was open; the build still lists it. Put
-the file back, then delete it through Epic `VerseToolset.VerseToolset.Delete` (it
+the file back, then delete it through Epic `SolarisEditor.VerseSourceEditorSubsystem.Delete` (it
 tells the build), or restart the editor. Verified.
 
 ### 3509 (variant) — "The assignment's left hand expression type … cannot be assigned to"

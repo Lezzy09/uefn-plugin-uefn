@@ -14,7 +14,7 @@ LINK = re.compile(r"skill_read_subskill\(\s*(?:pack_id=)?[\"']([\w-]+)[\"']\s*,\
 
 
 def _front(path: Path) -> dict[str, str]:
-    text = path.read_text(encoding="utf-8").lstrip("﻿")
+    text = path.read_text(encoding="utf-8").lstrip(chr(0xFEFF))  # a byte-order mark, written so no hidden character sits in the source
     assert text.startswith("---"), f"{path}: no frontmatter"
     head = text[3:].split("\n---", 1)
     assert len(head) == 2 and head[1].strip(), f"{path}: frontmatter not closed or body empty"

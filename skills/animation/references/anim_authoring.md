@@ -142,7 +142,7 @@ bones). Verify exact signatures via `search_verse_digest` / `get_verse_api`:
 ```verse
 using { /Fortnite.com/Devices/CreativeAnimation }
 using { /Fortnite.com/Devices/CreativeAnimation/InterpolationTypes }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated X/Y/Z module; keyframe_delta now also has DeltaTransform (/Verse.org/SpatialMath), unverified here
 
 if (AC := MyProp.GetAnimationController[]):
     Keyframes : []keyframe_delta = array:

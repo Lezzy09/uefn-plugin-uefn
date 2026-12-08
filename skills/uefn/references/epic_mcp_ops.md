@@ -24,7 +24,7 @@ version: `skill_read_subskill("unreal-engine", "core")`.
 
 ## Batching vs raw Python (one tool, two uses)
 
-44.00 removed the sandboxed `ProgrammaticToolset.execute_tool_script`; `PythonScriptingTools.execute_python` does both jobs (`epic_mcp`: Batching).
+UEFN 44 removed the sandboxed `ProgrammaticToolset.execute_tool_script`; `PythonScriptingTools.execute_python` does both jobs (`epic_mcp`: Batching).
 
 | | Batch script | Raw `unreal` Python |
 |---|---|---|

@@ -1,11 +1,11 @@
 ---
 source_plugin_id: uefn
 name: scenegraph
-description: "UEFN Scene Graph — use when the task is entities, components, or Entity Prefabs: create/edit them via Epic SceneGraphEditorSubsystem + Ducky prefab helpers, query the exact Verse API from digests, author Verse components that compile and actually move, grant stock items/weapons through inventories, custom Armory weapon prefabs, custom non-weapon item prefabs, template abilities (fort_template_ability / fort_item_ability_component), Scene Graph cameras + orbit camera modifiers, and fully custom entity player controllers (Move input, custom gravity/jump). Not for general Verse source (verse skill) or placed Creative devices (uefn skill)."
+description: "UEFN Scene Graph — use when the task is entities, components, or Entity Prefabs: create/edit them via Epic SceneGraphEditorSubsystem + Ducky prefab helpers, query the exact Verse API from digests, author Verse components that compile and actually move, grant stock items/weapons through inventories, custom Armory weapon prefabs, custom non-weapon item prefabs, template abilities (fort_template_ability / fort_item_ability_component), Scene Graph cameras + orbit camera modifiers, fully custom entity player controllers (Move input, custom gravity/jump), custom player outfits and character templates, entity input subscriptions and FindPath navigation (both Experimental). Not for general Verse source (verse skill) or placed Creative devices (uefn skill)."
 license: MIT
 metadata:
   label: "UEFN Scene Graph"
-  version: 32
+  version: 33
   managed_by: uefn-ducky
   author: UEFN-Ducky
   copyright: Copyright 2026 Mindful Path Company, LLC
@@ -32,18 +32,27 @@ The digest of the installed build decides; `verse_digest_changes()` lists what a
 | Change | What to do | Page |
 |---|---|---|
 | Cameras use **radians**; `FieldOfViewDegrees` → `FieldOfView` | convert degrees (`* PiFloat / 180.0`) | `cameras` |
+| Cameras, modifier stacks and the modifier pieces are **out of Experimental**; dampen translation / rotation modifiers and `FarClippingPlaneDistance` removed; `NearClippingPlaneDistance` is `option{…}`; ISO / ShutterSpeed / FocusDistance; field of view modifier Experimental | drop the removed names; user modifiers implement `modifier(camera_state)` | `cameras` |
 | Camera modifiers are small pieces that run in the order added; `fort_orbit` / `fort_fixed_angle` / `fort_fixed_point` modifiers and modifier positions do not exist | stack attach + boom arm + offset + collision push pieces; `AddModifier(Modifier)` | `cameras` |
 | Perception: sight, hearing, touch | emitter + detector components, filtered `Subscribe` | `perception` |
+| Perception events carry **handles** | `DetectedEntity.GetEntity[]`, `Detector.GetCurrentSightData[Emitter]`, `MakeEntityHandle`; `HalfAngle` up to pi | `perception` |
+| **Skeletal meshes as mesh components** (Project Settings → Verse; on for new projects, irreversible) | the component is `SK_X`, the asset `SK_X_asset`; Script error 3509 → add `_asset` | `components` |
+| `/Verse.org/SceneGraph` has a `UI` module | a project module / folder named `UI` is ambiguous (3588): qualify it with the project path | verse `compile_errors` |
+| Entity / prefab names must be **Verse identifiers** | `Door_01`, not `Door 01` / `1stDoor` / `Door-A` (existing names still work; enforcement coming) | below |
+| Pawn entity origin is an island setting: **Ground** (new islands) or **Center** (existing) | measure offsets from the right origin when placing things on the player entity | — |
+| Entity input (Modal / Menu / HUD / Game priorities) and `FindPath` navigation — **Experimental** | don't ship them yet | `input`, `navigation` |
+| Custom player outfits / character templates; guard template NPC outfits (Experimental) | `fort_outfit_cosmetic` + `SetCosmetic`; Character Template Class | `custom_outfits` |
+| Vectors: `/UnrealEngine.com/Temporary/SpatialMath` deprecated | new code `/Verse.org/SpatialMath` only | verse `spatial_math_migration` |
 | A user-written camera modifier moves the whole camera to the server | use only Epic's pieces when the camera must feel immediate | `cameras` |
 | Camera director not found on a play server | keep `using { /Fortnite.com/SceneGraphCameras }` in every camera file | `cameras` |
 | Interacting is harder with a Scene Graph camera | add a Third Person Controls device | `cameras` |
 | Interactable hold: `OnStarted` at hold **start** | completion logic → `SucceededEvent`; remove workarounds | `components` |
 | Moves visible to overlap/sweep the same frame | no `Sleep` between move and query | `movement_transforms` |
-| Component on another entity → warning (future error) | fresh component per entity | `components` |
+| Component on another entity → `LogEntity: Error` (future: fails) | fresh component per entity, created with `Entity :=` that entity | `components` |
 | Prefabs subclass their parent; templates/items not `<final>` | `assault_rifle_template[E]` casts work | `custom_weapons` |
 | `fort_item_owner_pose_modifier_component` (5 hold poses) | `SetEquippedPose` | `held_items` |
 | Editor uses entities directly (no proxy actors); prefab live edit | find entities with `ListEntities` | `editor_tools`, `prefab_only` |
-| Built-in damage hits entities | health pipeline | verse `sys_health_pipeline` |
+| Built-in damage hits entities; health pipeline **publishable**; pools set in code only (Details / archetype pools dropped); NPC prefab Overshield / Shield / Health; `Participants` | health pipeline | verse `sys_health_pipeline` |
 | Max `weak_map` per module 4 → 6 | — | verse `persistence` |
 | **Performance:** spawning many entities is cheaper (fewer hitches), moving costs less per frame, the server skips entities that haven't moved, Verse compile / Push Changes reinstance less, mass deletes are faster, many Verse objects or material properties use less client memory, Scene Graph memory is tracked better | **re-cook (launch/push again) to see it**; still pool and reuse, still move with KFM, not per-tick teleports; measure with the Memory Snapshot *Scene Graph* filter | below, uefn `profiling` |
 
@@ -318,6 +327,10 @@ free-text hunts, `list_verse_modules` for the module map.
   (never invent `/Game/...` for creates).
 - **Entity names must be unique per level.** SceneGraphEditorSubsystem `CreateEntity` errors on
   duplicates; rename instead of recreating.
+- **Entity and prefab names are Verse identifiers:** a letter or `_` first, then letters,
+  digits and `_` (`Door_01`, `EP_Lamp`; never `Door 01`, `1stDoor`, `Door-A`). Old names
+  keep working for now, but Epic will enforce the rule (Verse references by name), so every
+  new entity and prefab follows it.
 - **Entity Prefabs are first-class MCP tools.** `create_empty_prefab` /
   `create_prefab_from_entities` (loose entities → new name only) create assets
   under the project mount; `instantiate_prefab` places them via
@@ -361,11 +374,14 @@ Load with `skill_read_subskill("scenegraph", "<id>")`:
 - `itemization` — items and inventories, granting stock weapons from `/Fortnite.com/Weapons`, pickups, equipping
 - `custom_weapons` — custom Armory Entity Prefabs (AR/pistol/shotgun/SMG), mesh/pivot/collision, `fort_trace_weapon_component`, Verse grant: poll until `GetFirstInventory[Agent]` succeeds (a `Sleep(0.1)` loop you write — not an API) + AddItemDistribute then GetParentInventory/PickUp/Equip (not AddResult.Ok); stat ranges, infinite ammo, rarity, skins, upgrades from base values, find held guns by prefab type. Owned collectible + canvas shop + persist + load on join → verse `sys_owned_weapons`
 - `custom_items` — make a custom item yourself over MCP (CreatePrefab, component class paths, message text from Verse, category/rarity via Python, icon, place, grant); itemization shell + Verse components for any behavior, categories/stack/rarity, KFM spin component, equipped logic, Verse grant/has/clear by prefab type (no Creative granter yet)
-- `cameras` — Scene Graph camera components (perspective/orthographic/physical), `camera_director_component.AddCamera[...]`, the modifier stack (`AddModifier(Modifier)` has NO `<decides>`, runs in the order added), the camera modifier pieces (attach, boom arm, offset, collision push, dampen, set, framing) and orbit / fixed angle / fixed point recipes with full field tables, enter/exit transitions + blends, why `camera_state` and `mesh_component` are `epic_internal`. All Experimental.
+- `cameras` — Scene Graph camera components (perspective/orthographic/physical with ISO / ShutterSpeed / FocusDistance), `camera_director_component.AddCamera[...]`, the modifier stack (`AddModifier(Modifier)` has NO `<decides>`, runs in the order added), the camera modifier pieces (attach, boom arm, offset, collision push, set, framing, field of view) and orbit / fixed angle / fixed point recipes with full field tables, enter/exit transitions + blends, why `camera_state` and `mesh_component` are `epic_internal`. Out of Experimental except the field of view modifier; dampen modifiers and far clipping removed.
 - `custom_player_controller` — fully custom locomotion on an entity: `Move`/`Jump` on `TraversalMapping`, `OnSimulate` + `Sleep(0.0)` delta loop (tick subscribe is `epic_internal`), editable speed/accel/friction/gravity/jump, orbit camera install, stock character in stasis; compiled templates via `verse_template_apply("custom_movement")`
 - `template_abilities` — Fortnite template abilities (publishable): `fort_template_ability` (not parametric), `fort_item_ability_component` on an item prefab, `Targets` arrays (open enum), `fort_self_ability_target_query`, wedge `Angle` in radians, AbilityElements (burn/pepper/removal), attribute modifier point/span (in Verse), animation spans, IA_Sprint, hotbar grant device
 - `custom_abilities` — Verse-authored abilities (/UnrealEngine.com/Abilities): `ability(context, effect)`, `ability_context` (Instigator `?entity`), effect prefab + `ability_effect_component` lifecycle, `Use()` no_rollback, Cancel / CanCancel / cancel_reason, granting with input, compiled heal-over-time example
-- `perception` — sight, hearing and touch: emitter + detector components, filtered `Subscribe`, events in `OnReceive`, a guard that sees
+- `perception` — sight, hearing and touch: emitter + detector components, filtered `Subscribe`, events in `OnReceive` (entity / component / detector handles), a guard that sees
+- `input` — entities subscribed to player input (Experimental): Modal / Menu / HUD / Game priorities, consuming, server-only, Move's Left sign, `AddMapping`
+- `navigation` — `FindPath` → `navigation_path` of ground segments, `StaleEvent`, moving along it with keyframes (Experimental); NPCs keep `NavigateTo`
+- `custom_outfits` — custom player outfits and character templates: outfit prefab from a body type template, `fort_outfit_cosmetic`, `SetCosmetic(OutfitCosmeticCategory, …)`, Character Template Class, movement components on `fort_player_character`, guard template NPC outfits, publishing rules
 - `held_items` — `held_item_template`: carryable non-weapon prefabs (torch → lantern/tool/banner), setup, Verse grant/equip, ADS toggles
 
 ## Verify

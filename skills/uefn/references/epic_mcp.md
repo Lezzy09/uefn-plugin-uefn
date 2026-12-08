@@ -1,5 +1,5 @@
 ---
-description: "Nested Epic UEFN MCP — Settings label, Editor Settings (Start/Stop, config setup), the bridge meta-tools, key toolsets (44.00: ~180 toolsets, renamed on older builds — full catalog in epic_toolsets), placing devices, batching with execute_python"
+description: "Nested Epic UEFN MCP — Settings label, Editor Settings (Start/Stop, config setup), the bridge meta-tools, key toolsets (~180 toolsets in UEFN 44, renamed on older builds — full catalog in epic_toolsets), placing devices, batching with execute_python"
 metadata:
   order: 0
   label: "Epic UEFN MCP"
@@ -113,7 +113,7 @@ never create a Script object.
 
 `editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python` runs
 unsandboxed Python in the editor (`unreal` preimported, top-level `await` allowed).
-44.00 removed the sandboxed `ProgrammaticToolset` / `execute_tool_script`. Workflow:
+UEFN 44 removed the sandboxed `ProgrammaticToolset` / `execute_tool_script`. Workflow:
 
 1. `read_me` once per session.
 2. `unreal__describe_toolsets` (or `get_symbol("Toolset.Tool")`) for every tool the script calls.

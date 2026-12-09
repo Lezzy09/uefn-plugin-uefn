@@ -84,7 +84,7 @@ z ±100000). A Polygon2D as Bounding Shape on a sampler returns 0 points in UEFN
 5. `SetGraphParams` for the plan's params and wire each through a Get Graph Parameter node.
 6. `SpawnGraphInstance{graph, name, transform: plan volume, jsonParams}` → use the returned actor ref →
    `ExecuteGraphInstance` (`[]` = success). Read counts with GetNodeDataView; report warnings, don't auto-fix.
-7. Build the whole graph in one Epic `PythonScriptingTools.execute_python` script of `await call_tool(…)` (5+ calls). Never touch the terrain.
+7. Build the whole graph in one Epic `execute_python` script of `await call_tool(…)` (5+ calls). Never touch the terrain.
 
 ## UEFN 43 traps (tested)
 

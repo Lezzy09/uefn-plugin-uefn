@@ -44,8 +44,8 @@ carpet, tile) uses a Wang tile atlas and master: `skill_read_subskill("materials
 ## Tool ladder (in order)
 
 0. **Epic first:** `ducky_get_status` → when `epic_mcp_online` use
-   `EditorToolset.MaterialToolset` (and `EditorToolset.MaterialInstanceToolset`) via
-   nested `unreal__*`. 5+ graph ops → one Epic `PythonScriptingTools.execute_python` script of `await call_tool(…)`.
+   Epic's material and material-instance tools (`unreal__describe_toolsets`) via
+   nested `unreal__*`. 5+ graph ops → one Epic `execute_python` script of `await call_tool(…)`.
 1. **Listener second — discover:** `list_uefn_material_expression_classes` (build-aware).
 2. **Listener second — create/inspect:** `create_material`, `create_material_instance`,
    `duplicate_material`, `get_material_info`, `list_material_expressions`,
@@ -188,9 +188,8 @@ Verify with `get_asset_info` / `get_material_info` / `validate_uefn_asset` — n
 
 ## Notes
 
-- Epic `EditorToolset.MaterialInstanceToolset` (name; create and set
-  MaterialInstanceConstant parameters) joins `EditorToolset.MaterialToolset` when `epic_mcp_online` —
-  uefn `epic_toolsets` for exact tool names.
+- Epic's material-instance tools (create and set MaterialInstanceConstant parameters)
+  join its material tools when `epic_mcp_online` — `unreal__describe_toolsets` for exact tool names.
 - The material editor's shader count no longer includes local vertex factory shaders
   when static-mesh usage is off (viewport and platform stats are now right).
 - RVT Texture Sample nodes are colored like Texture Sample nodes.

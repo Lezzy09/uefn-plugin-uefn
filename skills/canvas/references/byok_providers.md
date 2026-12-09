@@ -1,5 +1,5 @@
 ---
-description: "Add or test a custom AI generation vendor preset (JSON only, no code) for UEFN Canvas using BYOKGenericProvider.BYOKAuthoringLibrary"
+description: "Add or test a custom AI generation vendor preset (JSON only, no code) for UEFN Canvas using Epic's BYOK authoring tools"
 metadata:
   order: 2
   label: "BYOK generation providers for Canvas"
@@ -7,9 +7,9 @@ metadata:
   load_condition: "The user asks to add, integrate, configure, or support a custom image or 3D generation API / BYOK provider in UEFN Canvas"
 ---
 
-# BYOK generation providers (`BYOKGenericProvider.BYOKAuthoringLibrary`)
+# BYOK generation providers
 
-UEFN Canvas supports custom third-party generation providers through **JSON presets** (no C++ or Python plugin code). Inspect live tools with `unreal__describe_toolsets(["BYOKGenericProvider.BYOKAuthoringLibrary"])` and load Epic's live skill `/Script/BYOKToolset.BYOKProviderAuthoringSkill` via `ToolsetRegistry.AgentSkillToolset.GetSkills`.
+UEFN Canvas supports custom third-party generation providers through **JSON presets** (no C++ or Python plugin code). Inspect the live BYOK authoring tools with `unreal__describe_toolsets` and load Epic's live BYOK provider authoring skill via `GetSkills` (its toolset: `unreal__describe_toolsets`).
 
 ## Workflow
 

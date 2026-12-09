@@ -97,9 +97,9 @@ if (PI := GetPlayerInput[Player]):
    Lay it out like a fighting game. The stick is anchored bottom-left. The main attack is the biggest
    button, under the right thumb. Secondary attack, jump and defend sit in an arc around it,
    and crouch goes in the corner. Keep the buttons at least 20 px apart.
-4. **Set the flags and icons with Epic `ObjectToolset`.** The bool flags (`bOverrideIcon`, `bHideFromLayout`,
+4. **Set the flags and icons with Epic `SetProperties`.** The bool flags (`bOverrideIcon`, `bHideFromLayout`,
    `bApplyCanvasTransform`, `bRespectPlayerTransform`) are **not visible to Python**. Use
-   `unreal__call_tool` → `EditorToolset.ObjectToolset` `SetProperties` with
+   `unreal__call_tool` → `SetProperties` (its toolset: `unreal__describe_toolsets`) with
    `{instance:{refPath:"<P>.W_TouchLayout:WidgetTree.Punch_Shoot"}, values:"{\"bOverrideIcon\":true}"}`
    (`values` is a **JSON string**), then read them back with `GetProperties`.
    Set the icon in Python: `b.get_editor_property('icon_brush')`, then
@@ -117,7 +117,7 @@ if (PI := GetPlayerInput[Player]):
 
 1. **Place** a **HUD Controller** device, or reuse the one already in the level.
 2. **Set the layout.** `overrideTouchControlLayout` takes a class: `W_TouchLayout_C`.
-   - `SetClassicDeviceOption` **refuses asset values**. Use `ObjectToolset` `SetProperties` on the device actor:
+   - `SetClassicDeviceOption` **refuses asset values**. Use Epic `SetProperties` on the device actor:
      `values:"{\"overrideTouchControlLayout\":\"<P>.W_TouchLayout_C\"}"`.
    - Read it back with `GetProperties`.
 3. **Set the device options.**
@@ -157,7 +157,7 @@ buttons are intended: give it a custom icon instead (`Mobile Icon`), or move tha
 
 ## 5. Verify
 
-1. **Compile check:** `W_TouchLayout` compiles to `BS_UP_TO_DATE`, and `EditorToolset.AssetToolset`
+1. **Compile check:** `W_TouchLayout` compiles to `BS_UP_TO_DATE`, and Epic
    `ValidateAssets {assetPaths:[P]}` returns 0 errors and 0 warnings.
 2. **Property read-back:** `GetProperties` confirms the HUD Controller's
    `overrideTouchControlLayout`, and `bHideFromLayout` / `bOverrideIcon` on each proxy.

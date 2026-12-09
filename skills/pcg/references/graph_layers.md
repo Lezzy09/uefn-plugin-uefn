@@ -1,5 +1,5 @@
 ---
-description: "Building layered PCG graphs in UEFN by tool call (Epic PCGToolset): the data-flow order that works, surface and spline sampling, Transform Points, Bounds Modifier, Self Pruning, Difference (Binary) between layers and roads, district masks, graph parameters and instances, mesh weights, collision, the UEFN 43 traps, and the Road Network plugin's layer plans"
+description: "Building layered PCG graphs in UEFN by tool call (Epic's PCG tools): the data-flow order that works, surface and spline sampling, Transform Points, Bounds Modifier, Self Pruning, Difference (Binary) between layers and roads, district masks, graph parameters and instances, mesh weights, collision, the UEFN 43 traps, and the Road Network plugin's layer plans"
 metadata:
   order: 7
   label: "Graph layers"
@@ -23,7 +23,7 @@ changes them. Most broken graphs have the right nodes in the wrong order.
 | 5 | District / area mask | See below. |
 | 6 | **Difference** (Density Function **Binary**) | Removes points overlapping another set: the roads, or the *Bounds Modifier output* of a layer placed earlier (never its spawner: the spawner is visual only). One Difference per other set; chain them. |
 | 7 | **Self Pruning** (`LargeToSmall`) | No overlaps inside the layer. Only works after 3 and 4: pruning before the transform prunes the wrong sizes. Prune early in the layer (after bounds) to keep point counts down. |
-| 8 | **Static Mesh Spawner** | Weighted selector: one entry per mesh, `weight` = how often (5:2:1). Collision **NoCollision** for grass, saplings and any dense scatter (collision on dense scatter freezes the editor and stops players). Every material on a spawned mesh needs **Used with Instanced Static Meshes** (and Nanite if the mesh is Nanite): without it the instances draw the grey checker. FBX-imported materials are flat colours with the flag off; give the meshes instances of a world-aligned PBR master instead (City Builder: `road_network_kit_materials`). Through PCGToolset the selector is `{"meshSelector": {"meshes": ["/Path/SM_X.SM_X"]}}` (the default simple selector; `meshEntries` is refused). |
+| 8 | **Static Mesh Spawner** | Weighted selector: one entry per mesh, `weight` = how often (5:2:1). Collision **NoCollision** for grass, saplings and any dense scatter (collision on dense scatter freezes the editor and stops players). Every material on a spawned mesh needs **Used with Instanced Static Meshes** (and Nanite if the mesh is Nanite): without it the instances draw the grey checker. FBX-imported materials are flat colours with the flag off; give the meshes instances of a world-aligned PBR master instead (City Builder: `road_network_kit_materials`). Through Epic's PCG tools the selector is `{"meshSelector": {"meshes": ["/Path/SM_X.SM_X"]}}` (the default simple selector; `meshEntries` is refused). |
 
 Difference before or after Self Pruning: before keeps more points, after keeps fewer. Either is valid;
 be consistent. A Difference whose density function still shows Minimum after setting Binary: toggle the node
@@ -73,9 +73,9 @@ z ±100000). A Polygon2D as Bounding Shape on a sampler returns 0 points in UEFN
   By tool: `GetNodeDataView` (call twice: the first arms inspection). If debug shows nothing, select the volume's
   PCG component once.
 
-## Build it by tool (UEFN 43, Epic PCGToolset)
+## Build it by tool (Epic's PCG tools)
 
-1. `unreal__describe_toolsets(toolset_names=["PCGToolset.PCGToolset"])` once: read the argument names, never guess.
+1. `unreal__describe_toolsets` once (its toolset: the PCG one, live): read the argument names, never guess.
 2. Tag the road actors (`<net>_roads`; the City network uses `CityRoads`).
 3. `CreateGraph{name, path: <content_root>/WorldGen/PCG}`. The default `/Game/PCG` fails.
 4. `AddNode` per node **in plan order** with all its settings in `jsonParams` (a JSON string, camelCase keys),

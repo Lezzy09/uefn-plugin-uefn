@@ -175,13 +175,13 @@ retarget-pose tools in §3b. Full MH create/spawn path:
 ## IK Retargeter through Epic MCP
 
 The notes say MCP "supports the IK Retargeter", but the live Epic catalog
-has **no IK Retargeter toolset** (`uefn` `epic_toolsets`). Use these routes, in order:
+has **no IK Retargeter toolset** (`unreal__describe_toolsets`). Use these routes, in order:
 
 1. Ducky's retarget tools above (`create_ik_retargeter_asset`, `auto_map_retarget_chains`,
    `retarget_animation`).
-2. Epic `editor_toolset.toolsets.python_scripting.PythonScriptingTools`: `search_symbols`
+2. Epic's Python-scripting tools (`unreal__describe_toolsets`): `search_symbols`
    / `get_symbol` for `IKRetargeter` / `IKRetargetBatchOperation`, then `execute_python`
-   (Python must be enabled for the project: `ValkyriePythonToolset`).
+   (Python must be enabled for the project).
 3. Bring the result into a sequence with
    `ControlRigEditor.ControlRigSequencerEditorLibrary.LoadAnimSequenceIntoControlRigSectionWithRange` /
    `SequencerScriptingEditor.SequencerToolsFunctionLibrary` (`ImportLevelSequenceFBX`, `ExportAnimSequence`, `LinkAnimSequence`).

@@ -16,13 +16,13 @@ Adapted from Epic `skills/create-toolset` (MIT). A toolset is a collection of st
 - **Clean** — the simplest API that does useful domain work. Don't mirror Unreal's (often overcomplex) APIs. Test: would a technical artist understand it without reading the implementation?
 - **Complete** — CRUD symmetry: set ⇒ get, create ⇒ delete. Getters without setters are fine when mutation isn't possible or useful.
 - **Composable** — same types for the same kinds of operation. If `get_graph()` returns a `Graph`, `get_graph_nodes()` takes a `Graph`.
-- **DRY** — no duplication within or across toolsets. `EditorToolset.ObjectToolset` already does generic UObject property get/set; don't reimplement it.
+- **DRY** — no duplication within or across toolsets. Epic's generic object tools already do UObject property get/set (`unreal__describe_toolsets`); don't reimplement it.
 
 ## Before you write (in order)
 
 1. **Exists already?** Editor running → `list_toolsets`, then `describe_toolsets` on anything relevant. No MCP → search for folders named `Toolsets` and read the C++ headers / Python files. Already exposed → tell the user, point to the tool, stop.
-2. **More general than it sounds?** "Read Blueprint asset metadata" is really asset metadata → `EditorToolset.AssetToolset`, not `BlueprintTools`. Generic beats narrow.
-3. **Domain toolset exists?** Add to it (a mesh query → `EditorToolset.StaticMeshToolset`) rather than a new one.
+2. **More general than it sounds?** "Read Blueprint asset metadata" is really asset metadata → the generic asset tools, not a Blueprint-specific one. Generic beats narrow.
+3. **Domain toolset exists?** Add to it (a mesh query → the static-mesh tools) rather than a new one.
 4. **Own plugin?** Closely related to an existing plugin → add there; a distinct domain may warrant its own plugin. Ask if it isn't obvious.
 5. **Language (the user's call — help them decide).** Python is generally preferred (faster iteration, easier change).
    - **Python:** search (don't read wholesale) `<project_root>/Intermediate/PythonStub/unreal.py`. Missing → the user enables **Developer Mode** in Edit → Project Settings → Plugins → Python and restarts (recommend it proactively for any toolset work). All needed APIs present → Python. Something small missing → flag it; a minor engine tweak may still make Python better overall.
@@ -198,7 +198,7 @@ TArray<UMyThing*> UMyToolset::FindThings(const FString& NamePattern)
 
 ### Tests
 
-Compile first with `LiveCodingToolset.CompileLiveCoding` (blocks until done, returns MSVC diagnostics); fix errors. Each tool: at least one success test plus one test per raise path. `BEGIN_DEFINE_SPEC` / `END_DEFINE_SPEC`; reference tests live in `Plugins/Experimental/Toolsets`; place tests near the toolset following the plugin's convention.
+Compile first with `CompileLiveCoding` (blocks until done, returns MSVC diagnostics); fix errors. Each tool: at least one success test plus one test per raise path. `BEGIN_DEFINE_SPEC` / `END_DEFINE_SPEC`; reference tests live in `Plugins/Experimental/Toolsets`; place tests near the toolset following the plugin's convention.
 
 ```cpp
 BEGIN_DEFINE_SPEC(
@@ -345,7 +345,7 @@ Tight loop: write → compile if needed → run → read failures → fix → re
 
 **Live editor (preferred; C++ and Python):**
 
-1. `AutomationTestToolset.DiscoverTests` — required before any other test tool; skipping it gives empty results. After a Python reload pass `force_rediscover=true`.
+1. `DiscoverTests` — required before any other test tool; skipping it gives empty results. After a Python reload pass `force_rediscover=true`.
 2. `ListTests` filtered to your toolset name.
 3. `RunTests` with the full test paths.
 4. Poll `GetTestStatus`, then `GetTestResults` for per-test errors and warnings.

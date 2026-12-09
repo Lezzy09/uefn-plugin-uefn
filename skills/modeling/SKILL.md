@@ -133,8 +133,7 @@ Use `describe_class` to confirm method/enum names for this build before running.
 
 ## Notes
 
-- Epic `EditorToolset.StaticMeshToolset` and `EditorToolset.PrimitiveToolset`
-  inspect/edit static meshes and add primitive geometry when `epic_mcp_online`
-  (uefn `epic_toolsets`).
+- Epic's static-mesh and primitive tools inspect/edit static meshes and add primitive
+  geometry when `epic_mcp_online` (`unreal__describe_toolsets`).
 - Skinned-mesh import fixed (inverse bind matrices, bind-pose drift, multi-root files).
 - Creating spline meshes no longer crashes the editor.

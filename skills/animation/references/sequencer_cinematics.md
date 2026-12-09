@@ -149,7 +149,7 @@ find a tool for it fall back to a fade-from-black: wrong when the user wants a b
 - **Can Blend is UI-only.** It is not an editor property: `MovieSceneCameraCutTrack`
   exposes only `display_name`, `eval_options`, `display_options`, `condition_container`,
   `decorations`, `track_row_display_names`, `track_tint` (Python stub and
-  `EditorToolset.ObjectToolset.GetProperties` both fail on `bCanBlend` / `can_blend`).
+  Epic `GetProperties` both fail on `bCanBlend` / `can_blend`).
   Ask the person: Sequencer → right-click the **Camera Cuts** track → **Can Blend**.
 - **The ease-in is scriptable:** `MovieSceneCameraCutSection.set_ease_in_duration(frames)`
   (inherited from `MovieSceneSection`; `easing` is also an editor property).
@@ -167,9 +167,9 @@ Shrink the radius or add a key, then check again.
 
 Import → MetaSound → device, all by MCP:
 
-1. `EditorToolset.SoundWaveToolset.ImportFile` — wav/ogg → Sound Wave asset under the
+1. `ImportFile` (its toolset: `unreal__describe_toolsets`) — wav/ogg → Sound Wave asset under the
    project's content root.
-2. `MetaSoundToolset.MetaSoundAuthoringToolset`: `CreateSourcePresetBuilder` (or
+2. MetaSound authoring tools (`unreal__describe_toolsets`): `CreateSourcePresetBuilder` (or
    `CreatePatchPresetBuilder`) → `SetDefaults` (looping, volume, the wave input) →
    `BuildToAsset`. Edit an existing one: `FindMetaSoundAssets` → `AttachBuilderToAsset`
    → `SetDefaults` → `CommitBuilderToAsset` → `DetachBuilderFromAsset`.

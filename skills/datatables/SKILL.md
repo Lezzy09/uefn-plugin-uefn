@@ -72,16 +72,11 @@ save_current_level()
 The fill tools save the asset themselves; still `save_current_level()` if
 anything in the level references the table.
 
-## Epic table toolsets
+## Epic table tools
 
-When `epic_mcp_online`, Epic also edits tables in the editor:
-`EditorToolset.DataTableToolset` (`Create`, `GetSchema`,
-`ListRows`, `GetRows`, `SetRows`, `AddRows`, `RemoveRows`, `RenameRows`,
-`ImportFile`, `SearchRowStructs`, `Diff`) and
-`EditorToolset.CurveTableToolset` (`Create`, `AddRow`,
-`AddKey`, `GetKeys`, `SetKeys`, `ListRows`, `RemoveRow`, `RenameRow`,
-`ImportFile`, `Diff`). The `editor_toolset.toolsets.data_table` / `curve_table` names fail
-now. Prefer them for single-row edits (`SetRows`) over a full
+When `epic_mcp_online`, Epic also edits data tables and curve tables in the editor
+(tools such as `GetSchema`, `ListRows`, `GetRows`, `SetRows`, `AddRows`, `RemoveRows`,
+`RenameRows`, `AddKey`, `SetKeys`; their toolsets: `unreal__describe_toolsets`). Prefer them for single-row edits (`SetRows`) over a full
 `fill_data_table_from_json`; `unreal__describe_toolsets` first for argument names.
 
 ## Reference files

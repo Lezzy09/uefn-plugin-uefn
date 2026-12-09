@@ -99,7 +99,7 @@ in a LOD chain (`modeling` SKILL.md). Generate LODs via
 | Format | Route | Brings in |
 | --- | --- | --- |
 | **USD** `.usd` `.usda` `.usdc` `.usdz` | Interchange import, same dialog as FBX | static + skeletal meshes, materials, textures, skeletal animations |
-| **glTF** `.glb` `.gltf` | static mesh tools import (Epic `EditorToolset.StaticMeshToolset.ImportFile` / Content Browser) | static mesh + embedded materials and textures |
+| **glTF** `.glb` `.gltf` | static mesh tools import (Epic's static-mesh `ImportFile` / Content Browser) | static mesh + embedded materials and textures |
 
 - USD defaults work for most files; subdivision level, material purpose and prim
   collapsing are under **Advanced**.

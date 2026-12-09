@@ -184,10 +184,10 @@ once per material, or `duplicate_asset` a finished def then
 
 ## 7. Place + assign the spawner — tool, not Details
 
-1. Epic `unreal__call_tool` → `CreativeDeviceTools.CreativeDeviceSubsystem` `ListDeviceAssets`
-   (Character Spawner / `npc_spawner_device`) → `EditorToolset.LevelToolset`
-   `AddToSceneFromAsset` with that asset path, named in that call (e.g. `Cat Spawner 01`).
-   If `ObjectToolset.GetClass` says `FortStaticMeshActor`, delete it
+1. Epic `unreal__call_tool` → `ListDeviceAssets`
+   (Character Spawner / `npc_spawner_device`) → `AddToSceneFromAsset`
+   (its toolset: `unreal__describe_toolsets`) with that asset path, named in that call (e.g. `Cat Spawner 01`).
+   If `GetClass` says `FortStaticMeshActor`, delete it
    and place the `…_C` class with `AddToSceneFromClass`. One device per definition.
 2. **Immediately:**
 

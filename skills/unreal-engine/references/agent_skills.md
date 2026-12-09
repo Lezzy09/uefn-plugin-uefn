@@ -1,5 +1,5 @@
 ---
-description: "Create, edit or review an Unreal Agent Skill registered with unreal-mcp (AgentSkillToolset ListSkills/GetSkills/CreateSkill/UpdateSkill): principles, Python @agent_skill class vs UAsset skill, registration, reload, review. Not Ducky skill packs or .claude/skills"
+description: "Create, edit or review an Unreal Agent Skill registered with unreal-mcp (the agent-skill tools ListSkills/GetSkills/CreateSkill/UpdateSkill): principles, Python @agent_skill class vs UAsset skill, registration, reload, review. Not Ducky skill packs or .claude/skills"
 metadata:
   order: 4
   label: "Authoring Unreal Agent Skills"
@@ -22,7 +22,7 @@ Adapted from Epic `skills/unreal-skill` (MIT). An Agent Skill is a named bundle 
 
 ## Before you write
 
-1. **Exists already?** `AgentSkillToolset.ListSkills`, then `GetSkills` on anything relevant. Covered → point the user to it.
+1. **Exists already?** `ListSkills`, then `GetSkills` on anything relevant. Covered → point the user to it.
 2. **Pick the path:**
    - **Python class** — the skill belongs to a code plugin: lives with its Python toolsets, version-controlled, registers when the plugin loads.
    - **UAsset** — project-specific and not in a plugin: create it via `CreateSkill`, no code.
@@ -64,12 +64,12 @@ python Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/toolset_regist
 
 ## UAsset skills
 
-A `UAgentSkill` instance saved as a Content Browser asset, via `AgentSkillToolset` (always `ListSkills` first):
+A `UAgentSkill` instance saved as a Content Browser asset, via the agent-skill tools (always `ListSkills` first):
 
 - **Create:** `CreateSkill` — `folderPath` (Content Browser folder, e.g. `/Game/Skills/`), `assetName` (PascalCase, e.g. `MyWorkflowSkill`), `description`, `details` (an `FAgentSkillDetails` object: `details.instructions`).
 - **Update:** `UpdateSkill` — `skillPath` (e.g. `/Game/Skills/MyWorkflowSkill.MyWorkflowSkill_C`), `description`, `details` (`details.instructions`).
 
-UEFN: only if `AgentSkillToolset` shows in `list_toolsets` (it is not in the catalog), and the folder goes under the island's `content_root`, never an invented `/Game/...`.
+UEFN: only if the agent-skill tools show in `list_toolsets` (it is not in the catalog), and the folder goes under the island's `content_root`, never an invented `/Game/...`.
 
 ## Review
 

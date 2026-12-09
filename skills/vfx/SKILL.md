@@ -49,7 +49,7 @@ Two layers, and the difference decides everything you do:
 
 | Layer | Available? | How |
 |-------|-----------|-----|
-| Epic Niagara MCP toolsets | **Yes** when `epic_mcp_online` | `unreal__*` → `NiagaraToolsets.NiagaraToolset_System` (+ Component / Assets / Info) |
+| Epic Niagara MCP toolsets | **Yes** when `epic_mcp_online` | `unreal__*` → Epic's Niagara system / component / assets / info tools (`unreal__describe_toolsets`) |
 | System / emitter / **stock module** / renderer stack | **Yes** (listener second) | `add_niagara_emitter`, `add_niagara_module`, `add_niagara_renderer`, `set_niagara_module_parameter` |
 | **Custom** module-script graphs (`NiagaraGraph` node wiring) | No | Hand-author in the Niagara editor; never probe for it |
 | `dir(unreal)` `NiagaraToolset_*` Python classes | No callable methods | Ignore — that is not the Epic MCP path |
@@ -76,7 +76,7 @@ the VFX tools never wrap material editing.
 
 ```
 ducky_get_status                                 # 0. Epic first when epic_mcp_online
-# unreal__* NiagaraToolsets.NiagaraToolset_System / Epic execute_python + call_tool for 5+
+# unreal__* Epic Niagara tools / Epic execute_python + call_tool for 5+
 niagara_capabilities({})                         # listener second — require fx_converter: true
 create_folder {content_root}<Effect>/{Niagara,Materials,MaterialInstances,Meshes}
 # materials: Epic MaterialTools first, else materials MCP -> master + MIs
@@ -86,7 +86,7 @@ create_niagara_mesh({"asset_name": "SM_Planet_Rocky", "shape": "sphere",
 create_niagara_system({"asset_name": "NS_Solar", "folder": "{content_root}<Effect>/Niagara"})
 add_niagara_emitter({...})                       # ONE emitter — finalizes + saves
 validate_uefn_asset                              # require VALID, 0 errors
-# place: Epic EditorToolset.LevelToolset first; spawn_actor leftover only
+# place: Epic AddToSceneFromAsset first; spawn_actor leftover only
 spawn_actor({"asset_path": ".../NS_Solar", "label": "...", "folder": "..."})
 control_niagara_actor reset
 save_current_level
@@ -161,12 +161,11 @@ Asset-side changes are already saved by the assembly tools.
 
 `get_niagara_system_info` after assemble/place. Judge the look yourself — do not ask the user to confirm.
 
-## Epic Niagara toolsets
+## Epic Niagara tools
 
-Four Niagara toolsets when `epic_mcp_online` (uefn `epic_toolsets` for tool names):
-`NiagaraToolsets.NiagaraToolset_Info` (enum lookups, guidance — call first),
-`NiagaraToolset_System` (systems, emitters, modules, schema, topology, data),
-`NiagaraToolset_Component` (Niagara components on actors, runtime user-variable
-overrides), `NiagaraToolset_Assets` (asset-registry discovery and metadata of
+Epic's Niagara tools when `epic_mcp_online` (list them live with `unreal__describe_toolsets`):
+info (enum lookups, guidance — call first), system (systems, emitters, modules, schema,
+topology, data), component (Niagara components on actors, runtime user-variable
+overrides), assets (asset-registry discovery and metadata of
 Niagara scripts). Epic fixed the Hexylvania Alight Torch 02 flame not showing in
 Performance Mode.

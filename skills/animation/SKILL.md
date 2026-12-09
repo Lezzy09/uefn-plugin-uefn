@@ -281,8 +281,8 @@ physics + spawn): install the MetaHuman Store plugin, then
 
 ## Notes
 
-- Epic `EditorToolset.SkeletalMeshToolset` (name; bones, sockets,
-  materials) is available when `epic_mcp_online` — uefn `epic_toolsets`.
+- Epic's skeletal-mesh tools (bones, sockets, materials) are available when
+  `epic_mcp_online` — list them live with `unreal__describe_toolsets`.
 - Skinned-mesh import fixed: inverse bind matrices resolve, bind poses no longer
   drift from the scene hierarchy, multi-root skinned files import.
 - Ability templates' animation span uses `AnimationSequence` + `play_animation_layer`

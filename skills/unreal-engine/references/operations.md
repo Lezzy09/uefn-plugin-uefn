@@ -56,8 +56,8 @@ With several editors running, confirm which one answers before changing anything
 |---|---|
 | Unreal tools missing / `list_toolsets` errors | Check both `unreal-mcp` and `unreal-mcp-proxy` in the client config, the editor's MCP startup log, the endpoint. Proxy → recovery above before concluding the editor is stopped. |
 | Editor logs "Failed to listen on port" | Another process holds it. Change `ServerPortNumber` in `EditorPerProjectUserSettings.ini` (see `setup`) or `-ModelContextProtocolPort=<port>`; restart the editor; re-run `GenerateClientConfig ClaudeCode`. Several editors → one port each (`setup` step 5). |
-| Expected toolset (e.g. `NiagaraTools`) missing | `ModelContextProtocol.RefreshTools`; still missing → its plugin is not enabled in the `.uproject`. |
+| Expected toolset (e.g. the Niagara one) missing | `ModelContextProtocol.RefreshTools`; still missing → its plugin is not enabled in the `.uproject`. |
 | Server up but zero tools | `AllToolsets` (or the specific toolset plugins) not enabled. |
-| Calls hang / error | Editor compiling, loading a level, or in PIE. Wait and retry. Long C++ compiles → `LiveCodingToolset.CompileLiveCoding` (returns when done). |
-| `AIAssistantToolset.GetDockedContext` empty | The assistant tab must be docked inside an asset editor (Blueprint, Material, …). |
+| Calls hang / error | Editor compiling, loading a level, or in PIE. Wait and retry. Long C++ compiles → `CompileLiveCoding` (returns when done). |
+| `GetDockedContext` empty | The assistant tab must be docked inside an asset editor (Blueprint, Material, …). |
 | Concurrent calls conflict | Serialize dependent calls and same-state mutations; parallel only for independent, overlap-safe work. |

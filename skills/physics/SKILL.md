@@ -104,5 +104,5 @@ Details: load `verse_physics`.
 - Rocket Launchers now push characters on impact and Shockwave Grenades launch
   characters and physics props correctly on physics-enabled islands (they used to
   pull them back to the blast point).
-- Epic `PhysicsToolsets.PhysicsAssetToolset` creates and edits Physics Assets when
-  `epic_mcp_online` (uefn `epic_toolsets`).
+- Epic's physics-asset tools create and edit Physics Assets when
+  `epic_mcp_online` (`unreal__describe_toolsets`).

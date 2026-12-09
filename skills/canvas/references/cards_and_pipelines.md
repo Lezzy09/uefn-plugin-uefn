@@ -32,7 +32,7 @@ Always call `ListCardTypes()` and `ListBackends(generatorType)` live on the open
 
 ## Exact MCP arguments (camelCase)
 
-### `CanvasToolset.CanvasToolset`
+### Canvas tools
 - `CreateCanvas`: `{"name": "MyCanvas", "path": "/<Mount>/Canvas", "bOpenEditor": false, "bSave": true}` — `name` must be bare (no `.`). Pass `bOpenEditor: true` only when the user asked to work inside that canvas.
 - `ListBackends`: `{"generatorType": "Image" | "Mesh" | "Text"}` — returns capability flags (`service`, `generator`, `supportsText`, `supportsImage`, `supportsMultiImage`, `supportsMesh`, `requiresMesh`, `multiView`, `retopology`, `retexture`).
 - `GetItemResult`: `{"canvasPath": ..., "guid": ...}` → `{type, durablePath?, objectType?, error?}`.
@@ -42,7 +42,7 @@ Always call `ListCardTypes()` and `ListBackends(generatorType)` live on the open
 - `GetArtifactMetadata` / `SetArtifactMetadata`: `{"canvasPath": ..., "artifactId": ..., "key": ...[, "value": ...]}`.
 - `ExportGraph` / `GetCanvasId` / `DescribeItem`: read-only graph/item inspection.
 
-### `CanvasToolset.CanvasCardToolset`
+### Card tools
 - `IsRestricted`: `{"canvasPath": ...}` → `{"restricted": bool, "unrestrictedAllowed": bool}`.
 - `ListCardTypes`: `{}`
 - `GetCardSchema`: `{"cardType": "CreateImage"}`
@@ -70,7 +70,7 @@ Always call `ListCardTypes()` and `ListBackends(generatorType)` live on the open
 - [ ] 3. Run & inspect image with GetCardImages + view_image(path)
 - [ ] 4. IsolateObject via ApplyCardAction (skip only if already one clean subject on plain white); RunCard & inspect with GetCardImages + view_image(path)
 - [ ] 5. GenerateMesh via ApplyCardAction; confirm PromptImage wired=true via ListCards; pick backend from ListBackends("Mesh") with supportsImage=true and requiresMesh=false; set Config.ServiceName then Config.GeneratorName; RunCard (~2 min)
-- [ ] 6. Validate mesh with GetItemResult (durablePath), save canvas with EditorToolset.AssetToolset.SaveAsset(canvasPath), then SaveCardToContent to a fresh folder
+- [ ] 6. Validate mesh with GetItemResult (durablePath), save canvas with SaveAsset(canvasPath), then SaveCardToContent to a fresh folder
 ```
 
 ### Mesh quality red flags (advise once, then defer to user)
@@ -82,4 +82,4 @@ Always call `ListCardTypes()` and `ListBackends(generatorType)` live on the open
 
 - **Reuse in another canvas:** `SaveCardToContent` → `AddCardsFromAssets(otherCanvasPath, [savedPath], "", x, y)` → `ApplyCardAction` / `ChainCards`.
 - **Editing a locked stage:** Cards with output are locked. Use `RefineCard` for targeted edits (image/text) or `RunCard` for a fresh take, then `ApplyCardAction` from the winning Card and `RemoveCard` on abandoned ones.
-- **Hard limits:** Card tools cannot move, resize, duplicate, or move existing Cards into another Frame. State this plainly — never work around it with `ObjectToolset.SetProperties`, Python, or node-graph tools.
+- **Hard limits:** Card tools cannot move, resize, duplicate, or move existing Cards into another Frame. State this plainly — never work around it with `SetProperties`, Python, or node-graph tools.

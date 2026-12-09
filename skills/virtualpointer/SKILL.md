@@ -153,7 +153,7 @@ All templates subscribe existing players + `PlayerAddedEvent`, keep cancelables 
   Load when: Scaffolding a complete creative_device for VP picking
 - `references/touch_layout_override.md` — Developer touchscreen layouts: UMG Canvas + Touch Control Layout Override (`DeveloperLayoutButtonProxy`) on a HUD Controller, Apply Canvas Transform, hiding default buttons from Verse
   Load when: Moving, re-icons, recoloring or hiding Fortnite's default touch buttons (Jump, Shoot, Sprint …), HUD Controller touch layout, or mobile buttons the island doesn't use
-- `references/mobile_game_controls.md` — **Full recipe** for custom mobile game controls: action→button mapping, SVG→PNG icons, W_TouchLayout via Python + Epic ObjectToolset, HUD Controller override, hiding every unused default button, removing stray Input Trigger buttons, verify, symptom table
+- `references/mobile_game_controls.md` — **Full recipe** for custom mobile game controls: action→button mapping, SVG→PNG icons, W_TouchLayout via Python + Epic `SetProperties`, HUD Controller override, hiding every unused default button, removing stray Input Trigger buttons, verify, symptom table
   Load when: "custom mobile controls", "only our buttons while playing", move stick left / attack right, mobile buttons for a fighter/platformer/shooter, or stray hand-icon buttons on mobile
 
 ## Verify

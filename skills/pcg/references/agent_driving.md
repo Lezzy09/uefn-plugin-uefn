@@ -122,11 +122,11 @@ Free Draw splines and Tangent Drag with `PStroke`, and LayeredPlaceTool: **untes
 
 ### Check and clean up (Epic toolsets)
 
-| Job | Call |
+| Job (tool; its toolset: `unreal__describe_toolsets`) | Call |
 |---|---|
-| List what the tools made | `EditorToolset.LevelToolset.FindActors {"filter": {"name": "Tool Actor"}}` (labels `PCG <Tool> Actor`, names `PCGToolWorkingActor_N`, with bounds) |
-| Remove one | `EditorToolset.LevelToolset.RemoveFromScene {"actor": {"refPath": "<actorPath>"}}` |
-| Find a mesh | `EditorToolset.AssetToolset.FindAssets {"filter": {"folderPath": "/<project>/", "name": "road", "assetType": {"refPath": "/Script/Engine.StaticMesh"}}}` |
+| List what the tools made | `FindActors {"filter": {"name": "Tool Actor"}}` (labels `PCG <Tool> Actor`, names `PCGToolWorkingActor_N`, with bounds) |
+| Remove one | `RemoveFromScene {"actor": {"refPath": "<actorPath>"}}` |
+| Find a mesh | `FindAssets {"filter": {"folderPath": "/<project>/", "name": "road", "assetType": {"refPath": "/Script/Engine.StaticMesh"}}}` |
 
 Never call `ListFolders` on the project root with `bRecursive` true: it returns close to a megabyte. First use of PCG
 Mode adds a `PCGWorldActor` to the level; it's Epic's and stays.
@@ -138,5 +138,5 @@ fresh capture, `click: true` where they must press. A panel only exists after it
 
 ### Read a tool graph
 
-`PCGToolset.GetGraphStructure {"graph": {"refPath": "/PCG/EdMode/DrawSpline/SpacingTool.SpacingTool"}}`.
-To change one, `EditorToolset.AssetToolset.Duplicate` it under the project's content root. Never edit `/PCG/EdMode`.
+`GetGraphStructure {"graph": {"refPath": "/PCG/EdMode/DrawSpline/SpacingTool.SpacingTool"}}`.
+To change one, `Duplicate` it under the project's content root. Never edit `/PCG/EdMode`.

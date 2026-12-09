@@ -69,10 +69,10 @@ This guide is already in your context — load reference files with `skill_read_
 
 ## Notes
 
-- Logs from Epic when `epic_mcp_online`: `ConsoleToolset.LogsToolset.GetLogEntries(logCategory,
+- Logs from Epic when `epic_mcp_online`: `GetLogEntries(logCategory,
   pattern, maxEntries)` (editor: Verse compile results, blueprint errors, Content Pre-Checks)
-  and `ValkyrieFortniteToolset.SessionToolset.GetClientLogEntries(pattern, maxResults, startLine)`
-  (the launched client).
+  and `GetClientLogEntries(pattern, maxResults, startLine)`
+  (the launched client). Their toolsets: `unreal__describe_toolsets`.
 - Restarting a session is faster; Launch Session logs why assets needed resaving.
 - Fixed: proximity voice chat, consumables vanishing on respawn, the Ready Up button
   missing for a UEFN island, a false "party members cannot change game modes" error.

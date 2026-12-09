@@ -1,5 +1,5 @@
 ---
-description: "Audio via Epic MCP: import wav/ogg/mp3 as SoundWaves (SoundWaveToolset.ImportFile), MetaSound presets for background music, ambience loops and one-shot SFX (MetaSoundAuthoringToolset: FindMetaSoundAssets, CreateSourcePresetBuilder, SetDefaults, BuildToAsset, Attach/Commit/Detach), playing them with the Audio Player device and Verse audio_player_device.Play(), tested results and traps"
+description: "Audio via Epic MCP: import wav/ogg/mp3 as SoundWaves (ImportFile), MetaSound presets for background music, ambience loops and one-shot SFX (its toolset: FindMetaSoundAssets, CreateSourcePresetBuilder, SetDefaults, BuildToAsset, Attach/Commit/Detach), playing them with the Audio Player device and Verse audio_player_device.Play(), tested results and traps"
 metadata:
   order: 5
   label: "Audio: SoundWaves + MetaSound (MCP)"
@@ -10,8 +10,8 @@ metadata:
 # Audio: SoundWaves + MetaSound via Epic MCP
 
 Tested live in UEFN (claudeduckytest, Nov 1 2026). Results per step are marked
-**tested** / **fails** below. Toolsets: `EditorToolset.SoundWaveToolset` (1 tool) and
-`MetaSoundToolset.MetaSoundAuthoringToolset` (8 tools) — `epic_toolsets`. Call
+**tested** / **fails** below. its toolset: Epic's tools (1 tool) and
+Epic's tools (8 tools) — `epic_toolsets`. Call
 `unreal__describe_toolsets` first; one mutating `unreal__call_tool` per turn.
 
 **Play sounds with the Creative Audio Player device** (`creative_devices`), never Speakers
@@ -20,7 +20,7 @@ or prop meshes. MetaSound is only how you make or tune the sound asset.
 ## 1. Import an audio file — tested
 
 ```
-unreal__call_tool(toolset_name="EditorToolset.SoundWaveToolset", tool_name="ImportFile", arguments={
+unreal__call_tool(tool_name="ImportFile", arguments={
   "folderPath": "<content_root>/Audio",          # get_project_info().content_root, never /Game
   "assetName":  "SW_Theme",
   "sourceFile": "C:\\…\\theme.wav"})             # absolute path on disk
@@ -81,9 +81,9 @@ Not tested: the island had no writable MetaSound (all 5 listed are read-only bui
 ## 4. Play it
 
 - **Audio Player device** (classic Creative device): place it with
-  `EditorToolset.LevelToolset.AddToSceneFromAsset` (`epic_mcp`: Placing devices), then `ListClassicDeviceOptions` →
+  `AddToSceneFromAsset` (`epic_mcp`: Placing devices), then `ListClassicDeviceOptions` →
   `SetClassicDeviceOption` (sound asset, looping, volume, who hears it), one option per call. Not
-  `ObjectToolset.SetProperties`: that is for a Verse `creative_device`'s `Script` settings. Recipe: `creative_devices`.
+  `SetProperties`: that is for a Verse `creative_device`'s `Script` settings. Recipe: `creative_devices`.
 - **Verse:** `@editable Music:audio_player_device = audio_player_device{}` then
   `Music.Play()` / `Music.Stop()`; `Play(Agent)` / `Stop(Agent)` only with *Heard by Instigator*;
   `Register(Agent)` / `Unregister` / `UnregisterAll` for registered-player hearing;
@@ -94,14 +94,14 @@ Not tested: the island had no writable MetaSound (all 5 listed are read-only bui
 
 | Step | Result |
 | --- | --- |
-| `SoundWaveToolset.ImportFile` (wav) | **works** |
+| `ImportFile` (wav) | **works** |
 | `FindMetaSoundAssets{pattern: ""}` | **works**: 5 results, all built-in, all `bIsReadOnly: true` |
 | `CreateSourcePresetBuilder` (Loop and Oneshot parents) | **works**, returns inputs + topology |
 | `SetDefaults` with `node` = input name | **rejected**: "Cannot set a node input default on preset builder … only graph-input defaults can be overridden" |
 | `SetDefaults` with `node: ""`, `pin` = input name | **works** (`applied: 2`) |
 | `BuildToAsset` (`packagePath` = content root or a subfolder, with or without defaults) | **fails**: "Failed to build asset '<path>'", no reason in the log (`LogScript` repeats it) |
 | Attach / Commit / Detach | not testable (no writable MetaSound) |
-| `AssetToolset.Delete{path: <folder>}` cleanup | **works** (arg is `path`, not `assetPath`) |
+| `Delete{path: <folder>}` cleanup | **works** (arg is `path`, not `assetPath`) |
 
 **Until `BuildToAsset` works:** import the SoundWave and set it directly on the Audio Player device
 (`SetClassicDeviceOption`), using the device's loop and volume options. That covers music, ambience

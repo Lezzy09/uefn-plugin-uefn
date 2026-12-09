@@ -10,7 +10,7 @@ metadata:
 # Profiling an island
 
 Every profiling tool reads a **live session**: Launch Session first (MCP:
-`ValkyrieFortniteToolset.SessionToolset.StartSession`). No session, no data.
+`StartSession`). No session, no data.
 
 To have an agent run them, see `profiling_mcp` (the troubleshooting loop).
 For known causes and their fixes, see `profiling_fixes`. Reading Verse Insights
@@ -19,13 +19,13 @@ comparing traces): `verse_insights`.
 
 ## Which tool answers what
 
-| Tool | Answers | Use when | MCP toolset |
+| Tool | Answers | Use when | MCP tools |
 | --- | --- | --- | --- |
-| **Game Performance** widget (editor, bottom right) | Is anything over budget now? Frame time, GPU time, memory go yellow/red. It is the source of the in-game performance warning | Always on while you test. **Take a Look** opens the Spatial Profiler | `SpatialProfilerToolset.ProfilerToolset` `GetMonitorPerformanceEnabled` (Monitor Performance) |
-| **Spatial Profiler** | **Where** on the map a metric goes over budget: a top-down grid, sampled where the player stands; blue = in budget, red = over | Find the area first, then dig in there | `SpatialProfilerToolset.ProfilerToolset` (`GetMetricStats`, `GetMetricHotspots`) |
-| **Timing Insights** | **What** inside a frame costs time: per-frame bars, timing events per thread | Frame time red, hitches, stutter | `InsightsToolset.TimingProfilerToolset` (client target) |
-| **Verse Insights** | Which **Verse** functions cost server time | Server frame time high, Verse-heavy island | `InsightsToolset.TimingProfilerToolset` on the **server** target (`verse` channel) |
-| **Memory Snapshot** | **What** is loaded: every UObject, its class and its memory, by category (Texture is usually the biggest) | Memory red/yellow, mobile | `InsightsToolset.MemorySnapshotToolset` (local clients only) |
+| **Game Performance** widget (editor, bottom right) | Is anything over budget now? Frame time, GPU time, memory go yellow/red. It is the source of the in-game performance warning | Always on while you test. **Take a Look** opens the Spatial Profiler | `GetMonitorPerformanceEnabled` (Monitor Performance) |
+| **Spatial Profiler** | **Where** on the map a metric goes over budget: a top-down grid, sampled where the player stands; blue = in budget, red = over | Find the area first, then dig in there | `GetMetricStats`, `GetMetricHotspots` |
+| **Timing Insights** | **What** inside a frame costs time: per-frame bars, timing events per thread | Frame time red, hitches, stutter | timing capture tools (client target) |
+| **Verse Insights** | Which **Verse** functions cost server time | Server frame time high, Verse-heavy island | timing capture tools on the **server** target (`verse` channel) |
+| **Memory Snapshot** | **What** is loaded: every UObject, its class and its memory, by category (Texture is usually the biggest) | Memory red/yellow, mobile | `CanSnapshot`, `TakeSnapshot` (local clients only) |
 | Memory on every cook | Publish memory in MB, with a per-asset breakdown in the Game Performance report | Every launch / push; over 300 MB blocks publishing | (automatic) |
 | **Creator Portal → Projects → Technical** | Live players: Client tab (Client Crashes, Hitch Rate, Missed Frames), Server tab (Frame Time, CPU, Memory, P95/median, version markers) | After publishing, to spot regressions per version | none (web); see `creator_portal` |
 
@@ -101,15 +101,9 @@ What a capture holds (`GetRecordedChannels`):
   (it shows up in `ListClients` / `ListTargets`).
 - Memory is the usual mobile failure: textures first (see `profiling_fixes`).
 
-## MCP toolsets
+## MCP tools
 
-| Toolset | Tools |
-| --- | --- |
-| `InsightsToolset.InsightsTargetToolset` | `ListTargets`, `ListCaptures`, `ListSavedCaptures` |
-| `InsightsToolset.TimingProfilerToolset` | `CanCapture`, `StartCapture`, `GetCaptureStatus`, `StopCapture`, `GetRecordedChannels` |
-| `InsightsToolset.MemorySnapshotToolset` | `CanSnapshot`, `TakeSnapshot` |
-| `SpatialProfilerToolset.ProfilerToolset` | `ListClients`, `AcquireSource`, `ReleaseSource`, `ListSources`, `ListMetrics`, `SetEnabledMetrics`, `StartSampling`, `StopSampling`, `GetSamplingStatus`, `GetMetricStats`, `GetMetricHotspots`, `ClearSamples`, `GetMonitorPerformanceEnabled`, `OpenProfiler`, `RevealMetric` |
-| `ValkyrieFortniteToolset.SessionToolset` | `StartSession`, `StopSession`, `StartGame`, `StopGame`, `PushChanges(bVerseOnly)`, `GetSessionStatus`, `GetGameState`, `GetVerseOutput`, `GetClientLogEntries` |
+Find them live (its toolset: `unreal__describe_toolsets`). Targets and captures: `ListTargets`, `ListCaptures`, `CanCapture`, `StartCapture`, `GetCaptureStatus`, `StopCapture`, `GetRecordedChannels`. Memory: `CanSnapshot`, `TakeSnapshot`. Spatial Profiler: `ListClients`, `AcquireSource`, `ListMetrics`, `SetEnabledMetrics`, `StartSampling`, `StopSampling`, `GetSamplingStatus`, `GetMetricStats`, `GetMetricHotspots`, `ClearSamples`, `OpenProfiler`. Session: `StartSession`, `StopSession`, `StartGame`, `StopGame`, `PushChanges(bVerseOnly)`, `GetSessionStatus`, `GetVerseOutput`, `GetClientLogEntries`.
 
-Call them through `unreal__call_tool(toolset_name, tool_name, arguments)`. The
+Call them through `unreal__call_tool(tool_name, arguments)`. The
 order and arguments are in `profiling_mcp`.

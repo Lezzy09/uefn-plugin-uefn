@@ -13,30 +13,12 @@ The server has four meta-tools: list toolsets, describe toolsets, describe tools
 tool (Ducky shows them with the `unreal__` prefix). The live list and descriptions are the
 source of truth for names and arguments; describe a toolset before your first call to it.
 Object arguments are `{"refPath": "<path>"}`. Unknown arguments are refused with the valid
-names listed. Inside an `execute_python` script, `get_symbol("Toolset.Tool")` reads a tool.
+names listed. Inside an `execute_python` script, `get_symbol("Tool")` reads a tool.
 
 ## Where to look
+## Where to look
 
-| Job | Toolset family |
-| --- | --- |
-| Actors, levels, folders, placing from a class or asset, traces | `EditorToolset` (actor / level) |
-| Any object's properties (Verse device `Script` settings, components) | `EditorToolset.ObjectToolset` |
-| Assets, redirectors, validation, tables, textures, meshes, materials | `EditorToolset` (asset and per-type toolsets) |
-| Viewport, selection, camera, notifications | `EditorToolset` editor app |
-| Creative device catalog, classic device options, event bindings | `CreativeDeviceTools.CreativeDeviceSubsystem` |
-| Sessions, game start/stop, client log, Verse output, memory | `ValkyrieFortniteToolset` (Session, MemoryCalculation) |
-| Scene Graph entities, components, prefabs | `EntityEditor.SceneGraphEditorSubsystem` |
-| Canvas (in-editor AI Cards: images, 3D meshes, outfits, textures) & custom BYOK providers | `CanvasToolset.CanvasCardToolset`, `CanvasToolset.CanvasToolset`, `BYOKGenericProvider.BYOKAuthoringLibrary` (`canvas` skill) |
-| Verse files and build | `SolarisEditor.VerseSourceEditorSubsystem` |
-| Verse tags on actors | `VerseTagsEditor.VerseTagsEditorSubsystem` |
-| Batching tool calls, Python | `PythonScriptingTools.execute_python` (`epic_mcp`: Batching) |
-| Epic's own agent skills (PCG, Sequencer, MetaSound, UMG…) | `ToolsetRegistry.AgentSkillToolset` (`ListSkills`, `GetSkills`) |
-| Niagara, PCG, physics assets, MetaSound, gameplay tags | their own named toolsets |
-| Sequencer, keys, Control Rig | `LevelSequenceEditor` (sequence editor subsystem and library), `SequencerScripting` (`MovieScene…Extensions`), `SequencerScriptingEditor.SequencerToolsFunctionLibrary`, `ControlRigEditor.ControlRigSequencerEditorLibrary` |
-| UMG, MVVM bindings, widget animations, widget analysis | UMG / MVVM / widget toolsets |
-| Profiling and captures | `SpatialProfilerToolset`, `InsightsToolset`, `SceneCaptureToolset` |
-| Editor log | `ConsoleToolset` |
-
+Names change between builds and are not listed here. Discover them live: `unreal__list_toolsets` (names + one-line summaries), then `unreal__describe_toolsets` for the job, then `unreal__call_tool` (`tool_name`, `arguments`). Pick by job: actors/levels/placing, object properties (Verse device `Script` settings, components), assets and per-type edits, viewport/selection, Creative device catalog and classic options, sessions/game/client log/Verse output, Scene Graph entities/prefabs, Canvas (AI Cards, `canvas` skill), Verse files and build, Verse tags, agent skills, Niagara/PCG/physics/MetaSound/gameplay tags, Sequencer/Control Rig, UMG/MVVM, profiling and captures, editor log. Batching and Python: `execute_python` (`epic_mcp`: Batching).
 ## Gotchas
 
 - **Fab**: Epic MCP has a Fab toolset (search Fab and the user's Fab library, listing details and license prices, install a listing in UEFN). Find its current name with `unreal__list_toolsets` (it contains `Fab`) and `unreal__describe_toolsets` before the first call; installing a paid listing is the user's decision, ask first.
@@ -44,8 +26,8 @@ names listed. Inside an `execute_python` script, `get_symbol("Toolset.Tool")` re
 
 - **Pictures:** for a picture of the level call Ducky's `take_high_res_screenshot` (works in every
   agent, needs no Epic toolset); `uefn_window_capture` for the editor window itself. Through Epic
-  it is the scene capture toolset or the editor app's viewport capture. No toolset is named
-  "scene" or "SceneTools": that name answers "Toolset … not found".
+  it is the scene capture toolset or the editor app's viewport capture. A bare
+  "scene" toolset name answers "Toolset … not found".
 - **Place Creative content from its class, never from its asset:** placing a `/Game/Creative/**`
   Blueprint from the asset makes a static mesh actor that fails to cook.
 - **PCG:** Epic ships a PCG graph skill (read it through the agent skill toolset) and leveldesign
@@ -61,4 +43,4 @@ names listed. Inside an `execute_python` script, `get_symbol("Toolset.Tool")` re
   acquire or check you can capture, sample, stop.
 - **Verse field types** for UMG bindings are a short list (ask the Verse fields toolset); event
   fields take at most one simple parameter. Details: verse `umg_verse_field_events`.
-- **Canvas (Cards mode):** use `CanvasToolset.CanvasCardToolset` for Cards (`AddCard`, `RunCard`, `RefineCard`, `SaveCardToContent`, `GetCardImages`) and `CanvasToolset.CanvasToolset` for `CreateCanvas`, `ListBackends`, and result/provenance reads. Never use `CanvasToolset.Run`, `PromoteResult`, or `ObjectToolset.SetProperties` on UEFN Cards; `RunCard`/`RefineCard` on generators are billed and take ~2 min for meshes (never rerun blindly). Details: `canvas` skill.
+- **Canvas (Cards mode):** use the Canvas Card tools (`AddCard`, `RunCard`, `RefineCard`, `SaveCardToContent`, `GetCardImages`) and the Canvas tools for `CreateCanvas`, `ListBackends`, and result/provenance reads. Never use `Run`, `PromoteResult`, or `SetProperties` on UEFN Cards; `RunCard`/`RefineCard` on generators are billed and take ~2 min for meshes (never rerun blindly). Details: `canvas` skill.

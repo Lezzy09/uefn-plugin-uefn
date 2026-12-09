@@ -96,8 +96,8 @@ the next fix.
 
 ## 5. Agent flow (MCP)
 
-- Capture on the **server** target: `InsightsToolset.InsightsTargetToolset.ListTargets`
-  → pick `bIsServer: true` → `InsightsToolset.TimingProfilerToolset.CanCapture` →
+- Capture on the **server** target: `ListTargets`
+  → pick `bIsServer: true` → `CanCapture` →
   `StartCapture` → person reproduces → `StopCapture` (returns the `.utrace` path). The full loop and rules are in `profiling_mcp`.
 - Read: in the video, Claude Code read the `.utrace` through a separate MCP
   server the creator registered as **`unreal-insights`**, next to `unreal-mcp`. It
@@ -109,5 +109,5 @@ the next fix.
   screen, so never guess them. Otherwise open the trace in Timing Insights with
   the person (sections 2 and 4).
 - Then: read the Verse file it names, propose the fix (section 3), **ask**, edit,
-  build, `SessionToolset.PushChanges {bVerseOnly: true}`, capture again with the
+  build, `PushChanges {bVerseOnly: true}`, capture again with the
   same action, and report the deltas.

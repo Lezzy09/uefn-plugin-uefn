@@ -1,5 +1,5 @@
 ---
-description: "My island has frame drops / hitches / lag / stutter / low FPS / memory over budget / runs badly on mobile: profile it and fix it through the Epic UEFN MCP. The agent loop: running session, baseline capture (Spatial Profiler stats, Timing Insights trace, Memory Snapshot), read it, propose fixes, ask, apply, push, re-capture and compare. Symptom to tool table and the exact InsightsToolset / SpatialProfilerToolset calls"
+description: "My island has frame drops / hitches / lag / stutter / low FPS / memory over budget / runs badly on mobile: profile it and fix it through the Epic UEFN MCP. The agent loop: running session, baseline capture (Spatial Profiler stats, Timing Insights trace, Memory Snapshot), read it, propose fixes, ask, apply, push, re-capture and compare. Symptom to tool table and the exact Epic's tools / Epic's tools calls"
 metadata:
   order: 31
   label: "Profile + fix via MCP"
@@ -20,7 +20,7 @@ MCP rules (check every result, serial calls) are in `epic_mcp`.
 
 ## The loop
 
-1. **Session running.** `ValkyrieFortniteToolset.SessionToolset.GetSessionStatus`
+1. **Session running.** `GetSessionStatus`
    must be `Connected` and `GetGameState` `Running`. If not, ask before
    `StartSession` (it uploads the island) and `StartGame`.
 2. **Baseline.** Capture before touching anything (recipes below): Spatial
@@ -35,7 +35,7 @@ MCP rules (check every result, serial calls) are in `epic_mcp`.
    questions (CPU vs GPU, is the collision needed) from `profiling_fixes`.
 5. **Apply.** Normal editor edits through the right toolset (Niagara, Object,
    StaticMesh, Verse). Save the assets.
-6. **Push.** `SessionToolset.PushChanges` (`bVerseOnly: true` when only Verse
+6. **Push.** `PushChanges` (`bVerseOnly: true` when only Verse
    changed; it is much faster).
 7. **Re-capture and compare.** Same capture, same spot, same action as the
    baseline. Report before → after per metric. Still over budget → back to 3.
@@ -48,23 +48,23 @@ MCP rules (check every result, serial calls) are in `epic_mcp`.
 | Server hitch, lag, rubber-banding | Spatial Profiler on the **server** source | Timing capture on the **server** (`verse` channel) | Verse functions; server frame time > 33.3 ms |
 | Memory over budget / warning | Spatial Profiler memory stats | Memory Snapshot on the client | top Texture / StaticMesh assets in MB |
 | Only bad on mobile | Spatial Profiler with the **Mobile** profile | Memory Snapshot near the red cells; profile a phone client | textures, Nanite fallback meshes |
-| Verse hot function / runtime errors | `SessionToolset.GetVerseOutput` | server Timing capture | per-tick loops, runtime error spam |
+| Verse hot function / runtime errors | `GetVerseOutput` | server Timing capture | per-tick loops, runtime error spam |
 | Publish blocked on memory | Game Performance report (memory on cook, 300 MB) | Memory Snapshot | per-asset MB |
 
 ## Recipes (exact calls)
 
-**Targets.** `InsightsToolset.InsightsTargetToolset.ListTargets {}`. The first
+**Targets.** `ListTargets {}`. The first
 call (and the first after idle minutes) **fails while discovery starts**: call it
 again. Each entry has `instanceId`, `displayName` and `bIsServer`. The client is `bIsServer: false`.
 
 **Timing capture (Timing / Verse Insights).**
-1. `InsightsToolset.TimingProfilerToolset.CanCapture {instanceId}` → `bCanUse`, or a `reason`.
+1. `CanCapture {instanceId}` → `bCanUse`, or a `reason`.
 2. `StartCapture {instanceId}`. A server needs a few seconds for the secure handshake.
 3. The person **reproduces the hitch**: walk to the area, trigger the effect.
    About 20 s is enough. `GetCaptureStatus {instanceId}` shows `elapsedSeconds`.
-4. `StopCapture {instanceId}` → `.utrace` path. `InsightsTargetToolset.ListCaptures {}`
+4. `StopCapture {instanceId}` → `.utrace` path. `ListCaptures {}`
    lists this session's captures; `ListSavedCaptures {}` lists older ones.
-5. Read it: no `unreal__*` tool analyzes a trace. `InsightsTargetToolset`
+5. Read it: no `unreal__*` tool analyzes a trace. Epic's tools
    has only `ListTargets`, `ListCaptures`, `ListSavedCaptures` (its description
    mentions a trace analyzer; no tool exposes one). The Verse Insights video
    shows Claude Code calling a separate MCP server its user named **`unreal-insights`**
@@ -75,17 +75,17 @@ again. Each entry has `instanceId`, `displayName` and `bIsServer`. The client is
    connected, list its tools (`ducky_get_tools`) and use those names; never guess
    them. Otherwise open the file in Timing Insights with the person (`verse_insights`
    for server / Verse traces). What a trace holds:
-   `TimingProfilerToolset.GetRecordedChannels {kind: "Client"|"Server"}` (csv = client
+   `GetRecordedChannels {kind: "Client"|"Server"}` (csv = client
    CPU scopes, frame, verse = server Verse sampling).
 
 **Memory Snapshot.**
 1. Stand near the suspect area (streaming hides far textures).
-2. `InsightsToolset.MemorySnapshotToolset.CanSnapshot {instanceId}`; local clients only.
+2. `CanSnapshot {instanceId}`; local clients only.
 3. `TakeSnapshot {instanceId}` → trace path (every loaded UObject, its class and memory).
    It can take up to ~90 s.
 
 **Spatial Profiler stats (the quickest numbers).**
-1. `SpatialProfilerToolset.ProfilerToolset.GetMonitorPerformanceEnabled {}`. Note it:
+1. `GetMonitorPerformanceEnabled {}`. Note it:
    if it was on, it **must be on again when you finish**, sampling the same metrics.
 2. `ListClients {}` (retry once), then `AcquireSource {instanceId}`.
 3. Poll `ListSources {}` until `numAvailableQuantityMetrics > 0`; keep the `handle`.

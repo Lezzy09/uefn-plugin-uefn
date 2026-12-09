@@ -43,11 +43,11 @@ stale with every Fortnite update.
 | Loot pools (Experimental) | `Options` / `SourceLootPools` private → `AddOption`, `GetOptions`, `AddLootPool`, `RemoveLootPool`, `GetLootPools` | verse `sys_loot_pools` |
 | Language | `BitShiftLeft[Value, Count]` / `BitShiftRight[…]` (`<decides>`: square brackets; fail on negative counts); `first` over a generator alone can't be the right side of `set` or a map key (3502) | verse `datatypes`, `compile_errors` |
 | **Custom player outfits** | own skeletal mesh on the Fortnite skeleton as the player outfit: outfit prefab + `fort_outfit_cosmetic` + `SetCosmetic`, character templates (Character Template Class), movement components; guard template NPC outfits Experimental; Canvas generates outfits; payout and Game Details rules | scenegraph `custom_outfits`; animation; `canvas` |
-| **Canvas (AI Cards & 3D generation)** | in-editor Card pipelines (`CanvasToolset.CanvasCardToolset` + `CanvasToolset.CanvasToolset`) with Included Models (Gemini image/text, Meshy & Tripo 3D/remesh/retexture/UV) and custom BYOK providers (`BYOKGenericProvider.BYOKAuthoringLibrary`), plus `PromptToMesh`, `Create_Character_Outfit` and `Generate_A_Pose` subgraphs | `canvas` |
+| **Canvas (AI Cards & 3D generation)** | in-editor Card pipelines (Epic's Canvas tools) with Included Models (Gemini image/text, Meshy & Tripo 3D/remesh/retexture/UV) and custom BYOK providers (the BYOK authoring tools), plus `PromptToMesh`, `Create_Character_Outfit` and `Generate_A_Pose` subgraphs | `canvas` |
 | Conversations model | `gemma-4-26b-npc-v1` replaces `gemini-3.1-flash-lite` (retires Feb 28 2027); Persona Modifier model dropdown | `conversations` |
 | Verse Debugger (Alpha) | VS Code, Run > Start Debugging / F5, needs a UEFN session with Use Verse VM | verse SKILL.md (error checks) |
 | Interactions fixes | interact range matches the prompt; an interactable disabled before the game can be re-enabled; interactables added at runtime work | scenegraph `components` |
-| **Epic MCP** | `execute_python` replaces `execute_tool_script` (ProgrammaticToolset retired); devices through `CreativeDeviceTools.CreativeDeviceSubsystem` (`PlaceDevice`, `Get/Set/ListDeviceProperties` removed); renames (`SolarisEditor.VerseSourceEditorSubsystem`, `EntityEditor.SceneGraphEditorSubsystem`); new toolsets (PCG, WidgetFinder agent toolsets, …); unknown arguments refused | uefn `epic_mcp`, `epic_mcp_ops`, `epic_toolsets`, `creative_devices` (details under MCP below) |
+| **Epic MCP** | `execute_python` replaces `execute_tool_script` (Epic's tools retired); devices through Epic's tools (`PlaceDevice`, `Get/Set/ListDeviceProperties` removed); renames (Epic's tools); new toolsets (PCG, WidgetFinder agent toolsets, …); unknown arguments refused | uefn `epic_mcp`, `epic_mcp_ops`, `epic_toolsets`, `creative_devices` (details under MCP below) |
 
 ### Before that
 
@@ -113,15 +113,15 @@ stale with every Fortnite update.
 
 | Change | Skill |
 | --- | --- |
-| **Toolsets renamed (breaking):** `editor_toolset.toolsets.{actor,asset,scene,…}` → `EditorToolset.{Actor,Asset,Level,…}Toolset` with PascalCase tools (`SceneTools.add_to_scene_from_class` → `LevelToolset.AddToSceneFromClass`, arg `actorType`); `ValkyrieToolset.{Device,Session}Toolset` → `ValkyrieFortniteToolset.*`; `SolarisEditor.VerseSourceEditorSubsystem`; `ConsoleToolset.LogsToolset`; Python toolset `EnablePythonForMainProject` | uefn `epic_toolsets` (rename table), `epic_mcp` |
+| **Epic's tools renamed (breaking):** older snake_case toolset tools became PascalCase tools (`add_to_scene_from_class` → `AddToSceneFromClass`, arg `actorType`); toolset names move between builds, so list them live; Python tool `EnablePythonForMainProject` | uefn `epic_toolsets` (rename table), `epic_mcp` |
 | New toolsets: PCG + PCGSpatial, 7 Sequencer, MetaSound authoring, SoundWave, Prefab, Scene Capture, Curve Atlas, Player State, Insights (Target / Timing / Memory Snapshot), Spatial Profiler, UMG Debug, Widget Static Analysis, Agent Skills, Python Scripting, Geometry | uefn `epic_toolsets` |
 | **Profiling via MCP**: Timing / Verse Insights, Memory Snapshot, Spatial Profiler | uefn `profiling`, `profiling_mcp`, `profiling_fixes` |
 | Cinematics (Sequencer), MetaSound audio, IK Retargeter (in the notes; no IK Retargeter toolset in the live list) | uefn `epic_toolsets`; animation; uefn `audio_metasound`, `creative_devices` (audio) |
-| Batching through `execute_python` + `call_tool` (UEFN 44 removed `ProgrammaticToolset`; raw `unreal` Python stays last resort) | uefn `epic_mcp`, `epic_mcp_ops` |
-| **UEFN 44 device tools:** `CreativeDeviceTools.CreativeDeviceSubsystem` (`ListDeviceAssets`, classic options, event bindings); placing = `LevelToolset.AddToSceneFromAsset`; Verse device settings = `ObjectToolset` on `Script`; `PlaceDevice` / `Get/Set/ListDeviceProperties` removed | uefn `epic_mcp`, `creative_devices` |
-| **UEFN 44 Canvas & BYOK tools:** `CanvasToolset.CanvasCardToolset` (Cards workflow, `RunCard`, `RefineCard`, `GetCardImages`, `SaveCardToContent`), `CanvasToolset.CanvasToolset` (`CreateCanvas`, `ListBackends`, provenance), `BYOKGenericProvider.BYOKAuthoringLibrary` | `canvas`, uefn `epic_toolsets` |
-| **UEFN 44 renames:** `SolarisEditor.VerseSourceEditorSubsystem` (was `VerseToolset.VerseToolset`, `Grep` → `SearchFiles`), `EntityEditor.SceneGraphEditorSubsystem` (was Entity / Prefab toolsets, `FindEntities` → `ListEntities`, component properties via `ObjectToolset`), meta-tools `describe_toolsets` / `describe_tools`; unknown arguments are refused | uefn `epic_mcp`, `epic_toolsets`; scenegraph `editor_tools` |
-| **UEFN 44 new toolsets:** Verse tags (`VerseTagsEditor.VerseTagsEditorSubsystem`), Memory Calculation, WidgetFinder, Input (PIE input), PCG editor subsystem, Unreal Assistant context, 51 Epic agent skills (`AgentSkillToolset.ListSkills`) | uefn `epic_toolsets` |
+| Batching through `execute_python` + `call_tool` (UEFN 44 removed Epic's tools; raw `unreal` Python stays last resort) | uefn `epic_mcp`, `epic_mcp_ops` |
+| **UEFN 44 device tools:** Epic's tools (`ListDeviceAssets`, classic options, event bindings); placing = `AddToSceneFromAsset`; Verse device settings = Epic's tools on `Script`; `PlaceDevice` / `Get/Set/ListDeviceProperties` removed | uefn `epic_mcp`, `creative_devices` |
+| **UEFN 44 Canvas & BYOK tools:** Epic's tools (Cards workflow, `RunCard`, `RefineCard`, `GetCardImages`, `SaveCardToContent`), Epic's tools (`CreateCanvas`, `ListBackends`, provenance), the BYOK authoring tools | `canvas`, uefn `epic_toolsets` |
+| **UEFN 44 renames:** meta-tools `describe_toolsets` / `describe_tools`; unknown arguments are refused | uefn `epic_mcp`, `epic_toolsets`; scenegraph `editor_tools` |
+| **UEFN 44 new toolsets:** Verse tags (Epic's tools), Memory Calculation, WidgetFinder, Input (PIE input), PCG editor subsystem, Unreal Assistant context, 51 Epic agent skills (`ListSkills`) | uefn `epic_toolsets` |
 | MCP settings in **Editor Settings** (not per project), Start / Stop, config setup button, server instructions, image content, auto-start fix | uefn `epic_mcp` |
 
 ## Publishing and Creator Portal

@@ -29,7 +29,7 @@ SERIAL: one mutating/editor call per assistant message..
 
 **Always hidden in game (HARD):** every placed Verse device has **Visible in Game off**, so
 the device never shows in the level. `spawn_actor` does it for you. After placing one with
-Epic `LevelToolset.AddToSceneFromAsset`, call `SetClassicDeviceOption(devicePath, "VisibleInGame", "False")`,
+Epic `AddToSceneFromAsset`, call `SetClassicDeviceOption(devicePath, "VisibleInGame", "False")`,
 then read it back with `ListClassicDeviceOptions`. Before finishing, check every `VerseDevice_C`
 in the level, including ones placed earlier.
 
@@ -74,7 +74,7 @@ wait-and-hope. Host already retried once; check compile output, re-inspect the
 **Do not** census the level with `inspect_verse_device`. `list_verse_devices` already
 returns `script_class`. Field names live in that class's `.verse` on disk.
 
-Epic's own path to @editable Script fields is `EditorToolset.ObjectToolset` on the device's `Script` sub-object (`epic_mcp`); Ducky's `set_verse_editable` / `wire_verse_*` stay the way to wire device references.
+Epic's own path to @editable Script fields is Epic's tools on the device's `Script` sub-object (`epic_mcp`); Ducky's `set_verse_editable` / `wire_verse_*` stay the way to wire device references.
 
 Storage is `__verse_0x<HASH>_<Field>` on the Script object (hash = CRC32 of the
 field name, identical in every project). Wrappers outer to

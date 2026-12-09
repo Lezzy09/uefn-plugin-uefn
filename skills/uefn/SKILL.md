@@ -1,7 +1,7 @@
 ---
 source_plugin_id: uefn
 name: uefn
-description: "Placed Creative devices: Epic CreativeDeviceSubsystem placement/properties, Verse-device @editable wiring, level ops, golden paths — not Verse source (use verse) and not entities/prefabs (use scenegraph)"
+description: "Placed Creative devices: Epic's tools placement/properties, Verse-device @editable wiring, level ops, golden paths — not Verse source (use verse) and not entities/prefabs (use scenegraph)"
 license: MIT
 metadata:
   label: UEFN MCP
@@ -36,17 +36,17 @@ metadata:
 
 **Place like Content Drawer (HARD):** search `/Game/Creative/**` → keep only
 `BlueprintGeneratedClass` / `*_C`. **5+ pieces** → one Epic `execute_python` script chaining
-`await call_tool(...)` (`epic_mcp`: Batching) → `EditorToolset.LevelToolset.AddToSceneFromClass` (`actorType.refPath` = `Package.Asset_C`)
+`await call_tool(...)` (`epic_mcp`: Batching) → `AddToSceneFromClass` (`actorType.refPath` = `Package.Asset_C`)
 then `SetActorFolder`. **Never** `AddToSceneFromAsset` on `/Game/Creative`
 (`FortStaticMeshActor` cook-fails). Skip `StaticMesh`, `/BakeData/`, `/HLOD/`,
 `SM_*`, `…/Meshes/`. Leftover `spawn_actor(…_C)` only for props Epic cannot place.
 Devices → `epic_mcp`: Placing devices (no Scale).
 
 **Placement (canonical):** Creative devices (any `*_device`) → Epic
-`CreativeDeviceTools.CreativeDeviceSubsystem.ListDeviceAssets` → `unreal__call_tool(toolset_name="EditorToolset.LevelToolset", tool_name="AddToSceneFromAsset", …)`
+`ListDeviceAssets` → `unreal__call_tool(tool_name="AddToSceneFromAsset", …)`
 (check the actor's class is the device), classic device options via `ListClassicDeviceOptions` →
 `SetClassicDeviceOption`, Verse `creative_device` settings on its `Script` sub-object via
-`EditorToolset.ObjectToolset` `GetProperties` / `SetProperties` (call `unreal__describe_toolsets`
+`GetProperties` / `SetProperties` (call `unreal__describe_toolsets`
 first for exact argument names; never invent them). When `ducky_get_status.epic_mcp_online` is false, the fallback is
 `spawn_actor(asset_path=…_C, location=…, label=…, folder=…)` for props and Verse devices only.
 Verse devices → pick `asset_path` from `workspace_compile_verse.verse_classes` (or
@@ -54,14 +54,14 @@ Verse devices → pick `asset_path` from `workspace_compile_verse.verse_classes`
 `/_Verse` or `/Game`) → `spawn_actor(asset_path=…, label=…, folder=…)` →
 `wire_verse_device_ref` / `wire_verse_device_array` per @editable field
 (one heavy call at a time) — only after `workspace_compile_verse` succeeded ("STALE REFLECTION"
-otherwise). Scene Graph entities/components → Epic `EntityEditor.SceneGraphEditorSubsystem`.
+otherwise). Scene Graph entities/components → Epic's tools.
 Verse build: `workspace_list_verse_errors` → `workspace_compile_verse` → wire; Epic
-`SolarisEditor.VerseSourceEditorSubsystem` BuildAll when `epic_mcp_online`. Save: one `save_current_level`
+Epic's tools BuildAll when `epic_mcp_online`. Save: one `save_current_level`
 at the end of a placement batch.
 
 **Placed-device traps (HARD):**
-- **Placed values win over code defaults.** Changing an `@editable` default in Verse does not change a device already in the level — `ObjectToolset.GetProperties` (`Script`) / `get_verse_editables` the placed one and `ObjectToolset.SetProperties` (`values` = `"{\"Script\": {…}}"`, JSON text) / `set_verse_editable` it too.
-- **Classic devices:** HUD Controller, granters, teleporters, Audio Player… — `ListClassicDeviceOptions` then `SetClassicDeviceOption`; `ObjectToolset` on the `Script` sub-object only reaches Verse `creative_device` settings.
+- **Placed values win over code defaults.** Changing an `@editable` default in Verse does not change a device already in the level — `GetProperties` (`Script`) / `get_verse_editables` the placed one and `SetProperties` (`values` = `"{\"Script\": {…}}"`, JSON text) / `set_verse_editable` it too.
+- **Classic devices:** HUD Controller, granters, teleporters, Audio Player… — `ListClassicDeviceOptions` then `SetClassicDeviceOption`; Epic's tools on the `Script` sub-object only reaches Verse `creative_device` settings.
 - **Read start-up options on every device you place or reuse** — "add to players on start", "hide player character", "enabled at game start", priority. A camera or HUD added to every player at start stays on in the hub and hides players.
 - **Some things are only device settings**, never Verse: the crosshair/reticle, minimap and other HUD parts live on the **HUD Controller** (`ListClassicDeviceOptions` → set it there). Template packs ship their own HUD — turn it off when the island has its own.
 - **A device type that won't take an `@editable` wire** → give it a Verse tag (`VerseTagMarkup` component with your `tag` class) and find it at runtime with `FindCreativeObjectsWithTag`.
@@ -109,9 +109,9 @@ Recipe: `skill_read_subskill("uefn", "creative_devices")`. Making the sound itse
 
 | Do not | Do instead |
 |--------|------------|
-| `class_prefix="Fort"` to inventory the scene | Epic `CreativeDeviceTools.CreativeDeviceSubsystem` query (names from `unreal__describe_toolsets`) / `get_all_actors(label_filter=…, limit=500)` / `list_verse_devices` |
+| `class_prefix="Fort"` to inventory the scene | Epic's tools query (names from `unreal__describe_toolsets`) / `get_all_actors(label_filter=…, limit=500)` / `list_verse_devices` |
 | Loop `inspect_verse_device` over every device | `list_verse_devices` once (label + `script_class`); inspect only the device you will write |
-| Verse tools on a native device, or Creative tools on a Verse device | Verse device = listed by `list_verse_devices` (VerseDevice_C); anything else is a Creative device → Epic CreativeDeviceSubsystem |
+| Verse tools on a native device, or Creative tools on a Verse device | Verse device = listed by `list_verse_devices` (VerseDevice_C); anything else is a Creative device → Epic's tools |
 | Check Verse errors via the game / listener / `ping` / `get_project_info` / `execute_python` / `ducky_get_errors` | `workspace_list_verse_errors` FIRST (offline OK); never probe the listener for compile errors |
 | >3 discovery calls before a write | find → inspect → write → verify |
 | `batch_commands`, `bulk_*`, `setup_verse_device`, `spawn_actor_batch` | **One thin MCP tool per editor op per turn** — never same-turn multi spawn/wire/save |
@@ -124,8 +124,8 @@ Recipe: `skill_read_subskill("uefn", "creative_devices")`. Making the sound itse
 | `wire_verse_*` before `workspace_compile_verse` succeeded | Compile first. STALE REFLECTION is not a retry cue — stop, wait, re-inspect |
 | Loop a failing call more than twice | One alternative, then `ducky_ask_user` — do not invent Details-panel homework |
 | Ask the user to create NPCDefs / AnimPresets / hook anims / drag wires | You program it: `ducky_get_tools` + `skill_read_subskill("animation", "npc_characters")` + the `create_*` NPC tools. Write original Verse for *this* island. |
-| `set_actor_transform` / ActorTools / a scaled placing `xform` on a Fortnite Creative device (button, trigger, volume, barrier, pad, granter, Island Settings) | Location + rotation only. Resize via Details `Width` / `Height` / `Depth` / zone / tiles — `ListClassicDeviceOptions` then `SetClassicDeviceOption` (Verse devices: `ObjectToolset.GetProperties` / `SetProperties` on `Script`). Scale is for props, meshes, and custom assets only — actor scale **breaks** Fortnite devices. |
-| Spawn a `StaticMesh` / `/BakeData/` / `/HLOD/` / `SM_*` hit (Epic ActorTools or `spawn_actor`) | Search `/Game/Creative/**`, spawn the Content Drawer `_C` Blueprint only. Skip mesh hits and search again. Never spawn a mesh “and fix later”. |
+| `set_actor_transform` / actor tools / a scaled placing `xform` on a Fortnite Creative device (button, trigger, volume, barrier, pad, granter, Island Settings) | Location + rotation only. Resize via Details `Width` / `Height` / `Depth` / zone / tiles — `ListClassicDeviceOptions` then `SetClassicDeviceOption` (Verse devices: `GetProperties` / `SetProperties` on `Script`). Scale is for props, meshes, and custom assets only — actor scale **breaks** Fortnite devices. |
+| Spawn a `StaticMesh` / `/BakeData/` / `/HLOD/` / `SM_*` hit (Epic's actor tools or `spawn_actor`) | Search `/Game/Creative/**`, spawn the Content Drawer `_C` Blueprint only. Skip mesh hits and search again. Never spawn a mesh “and fix later”. |
 | Restart UEFN / ask the user to restart UEFN | `reload_listener` **once** if stale; if still stuck stay on `workspace_*` / `ducky_get_status`. **Never restart UEFN.** |
 
 ## Project memory (index + pull, like skills)

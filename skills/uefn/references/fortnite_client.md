@@ -10,7 +10,7 @@ metadata:
 ## Fortnite client (after a session launch)
 
 These work on the separate Fortnite client window (titled "Fortnite"), never the editor
-or the launcher. Start the session first (Epic `ValkyrieFortniteToolset.SessionToolset.StartSession` /
+or the launcher. Start the session first (Epic `StartSession` /
 `StartGame`).
 
 | Tool | Does |

@@ -7,7 +7,7 @@ metadata:
   load_condition: "Configuring a native Creative device (granter, button, spawner, teleporter, audio player…) or placing devices / horns / SFX in the level"
 ---
 
-## Native Creative devices (Epic `CreativeDeviceTools.CreativeDeviceSubsystem`)
+## Native Creative devices (Epic's tools)
 
 Epic-built devices: item granters, conditional buttons, player spawners,
 teleporters, timers, **Audio Players**, etc.
@@ -15,15 +15,14 @@ teleporters, timers, **Audio Players**, etc.
 **Prefer nested Epic UEFN MCP** (`skill_read_subskill("uefn", "epic_mcp")`):
 
 ```
-unreal__describe_toolsets({ "toolset_names": ["CreativeDeviceTools.CreativeDeviceSubsystem"] })
+unreal__describe_toolsets({ "toolset_names": [] })
 unreal__call_tool({
-  "toolset_name": "CreativeDeviceTools.CreativeDeviceSubsystem",
   "tool_name": "ListDeviceAssets",   # or ListClassicDeviceOptions / SetClassicDeviceOption / event bindings
   "arguments": { … }                 # use refPath objects from prior Epic returns
 })
 ```
 
-Placing one is `EditorToolset.LevelToolset.AddToSceneFromAsset` with the `assetPath`
+Placing one is `AddToSceneFromAsset` with the `assetPath`
 `ListDeviceAssets` gives (XYZ location/rotation, omit Scale) — `epic_mcp`: Placing devices.
 
 **Settings:** classic (Blueprint) devices — granters, buttons, teleporters, Audio
@@ -31,7 +30,7 @@ Player, HUD Controller, Island Settings … — use `ListClassicDeviceOptions(de
 `SetClassicDeviceOption(devicePath, optionName, value)` (validated like the Details panel:
 inactive options and unlisted values are rejected; `GetClassicDeviceOptionValues` when
 `allowedValues` is left out). **Verse `creative_device`** settings live on its `Script`
-sub-object: `EditorToolset.ObjectToolset` `GetProperties({"instance": {"refPath": <device>}, "properties": ["Script"]})` /
+sub-object: `GetProperties({"instance": {"refPath": <device>}, "properties": ["Script"]})` /
 `SetProperties({"instance": {"refPath": <device>}, "values": "{\"Script\": {…}}"})` (`values` is JSON text; `epic_mcp`).
 
 The old Ducky Creative-device find/inspect/set tools were pruned and no longer exist.
@@ -46,7 +45,7 @@ Prefer **Fortnite Creative devices** from `/Game/Creative` (or
 skip `StaticMesh` / `/BakeData/` / `/HLOD/` / `SM_*` hits; never spawn a mesh “and fix later”).
 
 **Never scale Fortnite Creative devices (HARD).** Actor `scale` / `set_actor_scale3d`
-/ Epic ActorTools scale / a scaled `xform` when placing **breaks** buttons, triggers, volumes,
+/ Epic's actor tools scale / a scaled `xform` when placing **breaks** buttons, triggers, volumes,
 barriers, pads, granters, Island Settings. Place with location + rotation only —
 **omit Scale**. To resize, `ListClassicDeviceOptions(devicePath, nameFilter="Width")` then
 `SetClassicDeviceOption` (its `Width` / `Height` / `Depth` / zone / tiles options). Location and rotation via
@@ -58,14 +57,14 @@ See SERIAL: one mutating/editor call per assistant message..
 | Job | Tool |
 |-----|------|
 | Discover assets | Epic `ListDeviceAssets` |
-| Place | Epic `LevelToolset.AddToSceneFromAsset` (`assetPath` from `ListDeviceAssets`) |
-| Read ToyOptions | Epic `ListClassicDeviceOptions` (Verse device: `ObjectToolset.GetProperties` on `Script`) |
-| Write | Epic `SetClassicDeviceOption` (Verse device: `ObjectToolset.SetProperties` `values` = `"{\"Script\": {…}}"`, JSON text) |
+| Place | Epic `AddToSceneFromAsset` (`assetPath` from `ListDeviceAssets`) |
+| Read ToyOptions | Epic `ListClassicDeviceOptions` (Verse device: `GetProperties` on `Script`) |
+| Write | Epic `SetClassicDeviceOption` (Verse device: `SetProperties` `values` = `"{\"Script\": {…}}"`, JSON text) |
 | Event graph | Epic `ListEventBindings` / `AddEventBinding` / … |
 
 **Do not** use VerseDevice `@editable` tools for ToyOptions (e.g. granter item list).
 
-**Island Settings:** same Epic CreativeDeviceSubsystem path; load
+**Island Settings:** same Epic's tools path; load
 `skill_read_subskill("islandsettings", "session_setup")`.
 Rule: `MaxPlayers = N` requires **N Player Spawn Pads**.
 
@@ -76,7 +75,7 @@ Rule: `MaxPlayers = N` requires **N Player Spawn Pads**.
 | Job | Tool |
 |-----|------|
 | Learn API / events | `search_verse_digest(query="teleporter")` → `get_verse_api(name="teleporter_device")` |
-| Place in level | Epic `CreativeDeviceTools.CreativeDeviceSubsystem` `ListDeviceAssets` → `EditorToolset.LevelToolset.AddToSceneFromAsset`; offline fallback: `search_assets(search="…", directory="/Game/Creative")` → `spawn_actor(asset_path="…_C")` |
+| Place in level | Epic `ListDeviceAssets` → `AddToSceneFromAsset`; offline fallback: `search_assets(search="…", directory="/Game/Creative")` → `spawn_actor(asset_path="…_C")` |
 
 **Props / Prefabs / full Creative catalog** (walls, Sets, Content Drawer map): not this
 file — `skill_read_subskill("leveldesign", "content_catalog")`. Device **API types** are
@@ -84,21 +83,19 @@ all listed via digests: `list_verse_types(digest="fortnite", kind="class", name_
 
 ## Place devices in the level (golden path)
 
-When the user says **place / add / put** triggers, granters, teleporters, spawn pads — **do it immediately** with defaults. Prefer Epic CreativeDeviceSubsystem:
+When the user says **place / add / put** triggers, granters, teleporters, spawn pads — **do it immediately** with defaults. Prefer Epic's tools:
 
 ```
-unreal__describe_toolsets({ "toolset_names": ["CreativeDeviceTools.CreativeDeviceSubsystem"] })
+unreal__describe_toolsets({ "toolset_names": [] })
 unreal__call_tool({
-  "toolset_name": "CreativeDeviceTools.CreativeDeviceSubsystem",
   "tool_name": "ListDeviceAssets",
   "arguments": {}
 })
 unreal__call_tool({
-  "toolset_name": "EditorToolset.LevelToolset",
   "tool_name": "AddToSceneFromAsset",
   "arguments": { "assetPath": "<assetPath>", "name": "Hub_Granter_1", "xform": { "translation": {…}, "rotation": {…} } }   # XYZ — omit Scale
 })
-# check ObjectToolset.GetClass({"instance": <actor ref>}) is the device, not FortStaticMeshActor (epic_mcp: Placing devices)
+# check GetClass({"instance": <actor ref>}) is the device, not FortStaticMeshActor (epic_mcp: Placing devices)
 ```
 
 Props-only fallback (not Creative ToyOptions): `search_assets` under `/Game/Creative` → spawn only `BlueprintGeneratedClass` `_C` paths (`spawn_actor(asset_path="…_C", label=…, folder=…)`). Skip mesh / BakeData / HLOD hits. Never `spawn_actor(actor_class="*_device")`.
@@ -118,11 +115,11 @@ cycled once each from the Verse handler.
 
 ```
 search_verse_digest(query="teleporter")   # optional — confirms teleporter_device API
-unreal__describe_toolsets(toolset_names=["CreativeDeviceTools.CreativeDeviceSubsystem"])   # exact argument names — never invent them
-unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="ListDeviceAssets", arguments={})
+unreal__describe_toolsets(toolset_names=["Epic's tools"])   # exact argument names — never invent them
+unreal__call_tool(tool_name="ListDeviceAssets", arguments={})
 # → Creative Teleporter device asset (not Athena B_Teleporter gadgets)
-unreal__call_tool(toolset_name="EditorToolset.LevelToolset", tool_name="AddToSceneFromAsset", arguments={"assetPath": …, "name": …, "xform": …})  # ONE call, wait
-unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="SetClassicDeviceOption", arguments={…})  # after ListClassicDeviceOptions; one option per call
+unreal__call_tool(tool_name="AddToSceneFromAsset", arguments={"assetPath": …, "name": …, "xform": …})  # ONE call, wait
+unreal__call_tool(tool_name="SetClassicDeviceOption", arguments={…})  # after ListClassicDeviceOptions; one option per call
 save_current_level()
 ```
 
@@ -141,11 +138,11 @@ Verse). **Never** Speakers, prop “horn” meshes, or Scene Graph `sound_compon
 as the primary path.
 
 ```
-unreal__describe_toolsets(toolset_names=["CreativeDeviceTools.CreativeDeviceSubsystem"])   # exact argument names — never invent them
-unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="ListDeviceAssets", arguments={})
+unreal__describe_toolsets(toolset_names=["Epic's tools"])   # exact argument names — never invent them
+unreal__call_tool(tool_name="ListDeviceAssets", arguments={})
 # pick the Creative Audio Player device (not a prop kit / Speakers)
-unreal__call_tool(toolset_name="EditorToolset.LevelToolset", tool_name="AddToSceneFromAsset", arguments={"assetPath": …, "name": …, "xform": …})  # ONE call, wait
-unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="SetClassicDeviceOption", arguments={…})  # sound / play options, one at a time
+unreal__call_tool(tool_name="AddToSceneFromAsset", arguments={"assetPath": …, "name": …, "xform": …})  # ONE call, wait
+unreal__call_tool(tool_name="SetClassicDeviceOption", arguments={…})  # sound / play options, one at a time
 # wire to Verse ONE field per turn (workspace_compile_verse must have succeeded first):
 wire_verse_device_ref(actor_path="<VerseDevice>", field="HordeHornAudio", target_path="<AudioLabel>")
 save_current_level()   # once, at the end of the batch
@@ -199,7 +196,7 @@ assume it is the Player Movement Device until the asset name matches.
   now affects button scale.
 - **Cinematic Sequence device:** `GetSequenceLength` in Verse.
 - **Audio:** sound waves and MetaSounds can be made through MCP
-  (`EditorToolset.SoundWaveToolset.ImportFile` → `MetaSoundToolset.MetaSoundAuthoringToolset`
+  (`ImportFile` → Epic's tools
   preset builders; `BuildToAsset` failed in live tests) — `audio_metasound`; play them with the
   **Audio Player** device as above.
 - Fixed: pasting a device that has an `@editable` device reference no longer shares that

@@ -409,7 +409,7 @@ list_verse_types(digest="assets", name_filter="SM_")   # find the generated clas
 get_verse_api("<ClassName>")                            # confirm module + members
 ```
 
-Add it to an entity as an asset component through Epic `SceneGraphEditorSubsystem.AddComponent`
+Add it to an entity as an asset component through Epic `AddComponent` (its toolset: unreal__describe_toolsets)
 (`editor_tools` covers class resolution); in Verse you query it with
 `Entity.GetComponent[mesh_component]` and toggle it via `enableable`.
 

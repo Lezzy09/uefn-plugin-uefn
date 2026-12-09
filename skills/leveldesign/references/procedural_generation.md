@@ -1,10 +1,10 @@
 ---
-description: "Procedural generation in UEFN: PCG in UEFN (MCP PCGToolset create/edit graphs, PCG Library examples, reusable PCG tools, forests/cities/POIs, seeds) vs algorithmic placement, seeded patterns, collision-checked spawning, cleanup and perf budgets"
+description: "Procedural generation in UEFN: PCG in UEFN (Epic MCP PCG tools create/edit graphs, PCG Library examples, reusable PCG tools, forests/cities/POIs, seeds) vs algorithmic placement, seeded patterns, collision-checked spawning, cleanup and perf budgets"
 metadata:
   order: 2
   label: "Procedural generation"
   default_enabled: false
-  load_condition: "User asks for procedural/PCG generation, a PCG graph, PCG in UEFN, the MCP PCGToolset, the PCG Library, scattering many props, random layouts, forests, cities, POIs, seeds, mazes, dungeons, or generated arenas"
+  load_condition: "User asks for procedural/PCG generation, a PCG graph, PCG in UEFN, the MCP PCG tools, the PCG Library, scattering many props, random layouts, forests, cities, POIs, seeds, mazes, dungeons, or generated arenas"
 ---
 
 ## Procedural generation — two routes
@@ -20,16 +20,15 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
   `Forest/Forest_Square_200m` (+ edits: road, clearing, texture-driven scale/variety, undergrowth),
   `City/City_Generator_Steps_1..7`, `Road/*`, `Park/Square_Park_100m`, `Industrial/Cable_Generator*` and
   44 `Basics/Basics_*`. If one fits, `SpawnGraphInstance` it with `jsonParams` overrides; if one is close,
-  duplicate it (`EditorToolset.AssetToolset.Duplicate`; PCGToolset has no DuplicateGraph although Epic's
+  duplicate it (Epic `Duplicate`; there is no PCG DuplicateGraph tool although Epic's
   skill names one) and edit the copy. Author from scratch only when nothing is close.
 - **Reusable PCG tools:** save a graph (plus its parameters) as an asset in the project
   and reuse it across islands — one graph, many instances with different params/seeds.
-- **Graph editing IS exposed** through Epic MCP `PCGToolset.PCGToolset` (32 tools),
-  called with `unreal__call_tool("PCGToolset.PCGToolset", "<tool>", {...})`. Read the
+- **Graph editing IS exposed** through Epic MCP's PCG tools (list them live; its toolset: unreal__describe_toolsets),
+  called with `unreal__call_tool("<tool>", {...})`. Read the
   argument names from `unreal__describe_toolsets` once; don't guess them.
 - **Epic's PCG agent skills ship in the editor.** Before any PCG work:
-  `unreal__call_tool("ToolsetRegistry.AgentSkillToolset", "GetSkills", {"skillPaths": [
-  "/PCGToolset/Skills/Skill_PCGGraphGeneration.Skill_PCGGraphGeneration_C"]})` and follow it.
+  `unreal__call_tool("ListSkills", {})`, then `GetSkills` with the `Skill_PCGGraphGeneration` path it returns, and follow it.
   Others (`ListSkills` shows all): `Skill_InstantLevelOperations` (fire-and-forget ops),
   `Skill_PCGAssetZoo`, `Skill_PCGBiomeCore` (+`Refinement` = zero-points debug checklist),
   `Skill_PCGInstancingOnMeshActor` (greeble, only on request), `Skill_PCGMeshPartition` (PCG terrain),
@@ -75,7 +74,7 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
 5. **Splines:** `DrawSpline{actorLabel, actorTag, bRedraw, bClosedSpline}` **waits for the human** to draw in the
    viewport. Use it only when the user is at the editor and asked to draw; otherwise build splines with
    `Create_Spline_Shape` / `Create_Spline_line` primitives.
-6. **One-shot spatial graph:** `PCGToolset.PCGSpatialToolset.RunPCGInstantGraph` —
+6. **One-shot spatial graph:** `RunPCGInstantGraph` —
    call it **directly**, not from an `execute_python` script.
    Instant graphs are `/PCGPrimitives/Instants/Instant_*` (`Input_*` are helpers). Read one with
    `GetGraphStructure`, then call `RunPCGInstantGraph(graph, {Param: Value})`. Chain them one after another.
@@ -83,11 +82,11 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
 
 Rules: say the seed in your summary. Use counts as feedback (ExecuteGraphInstance messages + GetNodeDataView
 counts); Epic says take no screenshot loop unless asked. Take one screenshot at the end. Build the whole graph in one
-`editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python` (`await call_tool("PCGToolset.PCGToolset.AddSubgraphNode", …)`,
-full tool names, keyword args; `jsonParams` as `json.dumps`). Call `CreateGraph` directly first.
+Epic `execute_python` (`await call_tool("AddSubgraphNode", …)`,
+keyword args; `jsonParams` as `json.dumps`). Call `CreateGraph` directly first.
 One graph per session unless asked; a graph needs ≥1 Spawn node to show anything.
-Cleanup: `EditorToolset.LevelToolset.RemoveFromScene{actor: volume}` removes its spawned instances too;
-`EditorToolset.AssetToolset.Delete{path}` removes the graph.
+Cleanup: `RemoveFromScene{actor: volume}` removes its spawned instances too;
+`Delete{path}` removes the graph.
 Older Ducky tools `pcg_get_graph_info` / `pcg_generate(force=true)` still regenerate an existing PCGComponent.
 
 **Tested recipe: 20 m square of cubes with density + seed + spacing**
@@ -112,7 +111,7 @@ with `check_area_clear` / `snap_actor_to_ground` / folders. Five or more actors 
 B2's batch script instead.
 
 **B2 — Large (cities, forests, thousands of props):** compute every position offline
-into a plan file (seeded), then place it with **one Epic `PythonScriptingTools.execute_python`
+into a plan file (seeded), then place it with **one Epic `execute_python`
 script per batch of ~500–800 actors** (thousands of actors in a handful of batches; `await
 asyncio.sleep(0)` inside the loop). The script reads the plan with plain Python; stage it
 outside the project, e.g. under `%LOCALAPPDATA%/UnrealEditorFortnite/Saved/`. Greybox alternatives: `blockout_layout` / `area_create` / `pcg_generate` /

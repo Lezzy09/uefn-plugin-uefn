@@ -32,7 +32,7 @@ Matchmaking_MaxTeamCount / MaxTeamSize consistent with Teams + TeamSize
 ```
 Session setup:
 - [ ] Target player count N agreed
-- [ ] Count pads: Epic CreativeDeviceSubsystem query (or get_all_actors(label_filter="Spawn Pad", limit=500)) → pad count P
+- [ ] Count pads: Epic device query (or get_all_actors(label_filter="Spawn Pad", limit=500)) → pad count P
 - [ ] If P < N: place (N-P) pads, label Player (P+1)…N Spawn Pad
 - [ ] If P > N and unused pads are intentional: OK; else remove or raise N
 - [ ] Island Settings: MaxPlayers = N
@@ -55,15 +55,15 @@ DefaultClassIdentifier: {"class_type": "NoClass", "class_slot": 1}
 
 ## Placing pads for N players
 
-**One Player Spawn Pad per MaxPlayers slot.** Epic `CreativeDeviceTools.CreativeDeviceSubsystem` first:
+**One Player Spawn Pad per MaxPlayers slot.** Epic device tools first (its toolset: unreal__describe_toolsets):
 
 ```
-unreal__describe_toolsets(toolset_names=["CreativeDeviceTools.CreativeDeviceSubsystem"])   # exact argument names — never invent them
-unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="ListDeviceAssets", arguments={})  # pick the Player Spawn Pad asset
+unreal__describe_toolsets()   # exact argument names — never invent them
+unreal__call_tool(tool_name="ListDeviceAssets", arguments={})  # pick the Player Spawn Pad asset
 # place N pads (or N-P more), ~200–400 uu apart (XYZ) — ONE AddToSceneFromAsset per call;
 # wait for each result before the next (never parallel / same-turn multi)
-unreal__call_tool(toolset_name="EditorToolset.LevelToolset", tool_name="AddToSceneFromAsset", arguments={…})  # assetPath, name="Player K Spawn Pad" (K = 1…N), xform
-unreal__call_tool(toolset_name="EditorToolset.ObjectToolset", tool_name="GetClass", arguments={…})  # FortStaticMeshActor → delete it, place the …_C class with AddToSceneFromClass
+unreal__call_tool(tool_name="AddToSceneFromAsset", arguments={…})  # assetPath, name="Player K Spawn Pad" (K = 1…N), xform
+unreal__call_tool(tool_name="GetClass", arguments={…})  # FortStaticMeshActor → delete it, place the …_C class with AddToSceneFromClass
 save_current_level()   # once, after all pads
 ```
 

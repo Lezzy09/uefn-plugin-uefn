@@ -380,10 +380,10 @@ Components are documented to simulate in the **editor as well as in play**, so a
 dead viewport is usually a real bug, not "you forgot to hit Play". Work down
 this list, then confirm in PIE / Launch Session before declaring it broken:
 
-1. Is there a `transform_component`? SceneGraphEditorSubsystem `ListEntities` reporting
+1. Is there a `transform_component`? Epic `ListEntities` (its toolset: unreal__describe_toolsets) reporting
    `local_transform_error` means no. Call `SetLocalTransform` or add one.
 2. Is the component actually attached? Custom Verse components only appear
-   after a successful Verse build — check the SceneGraphEditorSubsystem component listing (`unreal__describe_toolsets` for the exact tool name).
+   after a successful Verse build — check Epic's `ListComponentClasses`.
 3. Is the work in the right hook? Setup in `OnBeginSimulation`, async and
    per-frame in `OnSimulate` (runs **once** — wrap it in `loop` with
    `Sleep(0.0)`); `TickEvents.Subscribe` is Epic-internal.

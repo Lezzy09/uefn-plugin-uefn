@@ -1,5 +1,5 @@
 ---
-description: "Custom Scene Graph items that can do anything — BUILD them over Epic MCP (SceneGraphEditorSubsystem CreatePrefab + AddComponent, ObjectToolset SetProperties on components, message text from Verse, category via Python), itemization shell + Verse components for equipped logic, KFM spin, categories/stack/rarity, world loot, and creative_device grant/equip/clear/has"
+description: "Custom Scene Graph items that can do anything — BUILD them over Epic MCP (CreatePrefab + AddComponent, SetProperties on components, message text from Verse, category via Python), itemization shell + Verse components for equipped logic, KFM spin, categories/stack/rarity, world loot, and creative_device grant/equip/clear/has"
 metadata:
   order: 8
   label: "Custom Scene Graph items"
@@ -107,17 +107,17 @@ Verified Nov 2 2026 on UEFN: every step below ran through Epic's MCP; the
 saved prefab kept all five components, the text, the category, the icon, a KFM
 component and a Verse spin component, and a Verse grant of the prefab compiled.
 
-Calls are nested Epic MCP — `unreal__call_tool({"toolset_name": T, "tool_name":
-N, "arguments": A})` (`skill_read_subskill("uefn", "epic_mcp")`). One mutating
+Calls are nested Epic MCP — `unreal__call_tool({"tool_name":
+N, "arguments": A})` (its toolset: unreal__describe_toolsets) (`skill_read_subskill("uefn", "epic_mcp")`). One mutating
 call per message.
 
-| Short | `toolset_name` |
-|-------|----------------|
-| Prefab | `EntityEditor.SceneGraphEditorSubsystem` |
-| Entity | `EntityEditor.SceneGraphEditorSubsystem` |
-| Object | `EditorToolset.ObjectToolset` |
-| Verse | `SolarisEditor.VerseSourceEditorSubsystem` |
-| Python | `editor_toolset.toolsets.python_scripting.PythonScriptingTools` (`read_me` once, then `execute_python`) |
+| Short | Epic tools |
+|-------|------------|
+| Prefab | `CreatePrefab`, `GetPrefab`, `ApplyPrefabEdits` |
+| Entity | `CreateEntity`, `AddComponent`, `ListEntities` |
+| Object | `GetProperties`, `SetProperties` |
+| Verse | Epic's Verse source tools (names: unreal__describe_toolsets) |
+| Python | Epic `execute_python` (`read_me` once, then `execute_python`) |
 
 | # | Call | Notes |
 |---|------|-------|
@@ -257,7 +257,7 @@ the matching inventory UI tab, not the weapon hotbar.
 
 1. Import texture + static mesh under the **project** mount
    (`get_project_info().content_root` — never invent `/Game/...` creates):
-   Epic `EditorToolset.TextureToolset` / `EditorToolset.StaticMeshToolset`
+   Epic's texture / static-mesh tools
    import tools (`describe_toolsets` for the names), or the `modeling` skill.
 2. **Verse `BuildAll`** so the Assets digest exposes the mesh as a component
    class — without it the mesh is not attachable (and the UI picker is empty).
@@ -598,7 +598,7 @@ All of it over MCP (**Build it over MCP**), in this order:
 
 | Need | Skill | Tools |
 |------|-------|-------|
-| This path | scenegraph `custom_items` | Epic `SceneGraphEditorSubsystem` + `ObjectToolset` + `VerseSourceEditorSubsystem` (+ `PythonScriptingTools` for category/rarity), Verse digests |
+| This path | scenegraph `custom_items` | Epic entity/prefab tools + `SetProperties` + Epic Verse source tools (+ `execute_python` for category/rarity), Verse digests |
 | Stock FN guns / items | scenegraph `itemization` | same |
 | Custom Armory firearms | scenegraph `custom_weapons` | same |
 | KFM / transforms / TickEvents | `movement_transforms`, `verse_authoring` | same |

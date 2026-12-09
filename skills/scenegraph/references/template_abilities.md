@@ -110,8 +110,8 @@ type lives on the **player**. Grant queries it from the player.
 1. `workspace_write_file("Verse/Abilities/template_ability_example.verse", …)`
    — never dump at `Content/Verse/` root.
 2. `workspace_list_verse_errors`. Clean + UEFN open → `workspace_compile_verse`.
-3. `SceneGraphEditorSubsystem` `CreatePrefab` (`PF_SpicySprintItem` under project
-   Prefabs), then SceneGraphEditorSubsystem `AddComponent` (+ `ObjectToolset.SetProperties`) on its
+3. `CreatePrefab` (its toolset: unreal__describe_toolsets) (`PF_SpicySprintItem` under project
+   Prefabs), then `AddComponent` (+ `SetProperties`) on its
    `rootEntity` (the comps in **Prefab Details** below; class paths from
    `ListComponentClasses`), `ApplyPrefabEdits`, `save_asset` — same flow as
    `custom_items` **Build it over MCP**.
@@ -125,7 +125,7 @@ Serial MCP: one heavy call per turn.
 
 ## Prefab Details (Spicy Sprint)
 
-On `PF_SpicySprintItem` (over MCP: SceneGraphEditorSubsystem on its `rootEntity`, category
+On `PF_SpicySprintItem` (over MCP: the Epic entity tools on its `rootEntity`, category
 via the `custom_items` Python step; by hand: Prefab Editor):
 
 1. Add `item_component`. Categories → add `FortniteItemCategories.WeaponMelee`.

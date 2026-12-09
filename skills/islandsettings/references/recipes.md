@@ -13,12 +13,12 @@ Read with Epic `ListClassicDeviceOptions` first; only set options it lists as wr
 
 **Every recipe that sets `MaxPlayers` assumes matching Player Spawn Pads** (`count == MaxPlayers` when `SpawnLocation` = `SpawnPads`). See `session_setup`.
 
-**Pattern for every recipe** — Epic `CreativeDeviceTools.CreativeDeviceSubsystem`, one property per call, wait for each result:
+**Pattern for every recipe** — Epic device-option tools (its toolset: unreal__describe_toolsets), one property per call, wait for each result:
 
 ```
-unreal__describe_toolsets(toolset_names=["CreativeDeviceTools.CreativeDeviceSubsystem"])   # once — read the exact argument names, never invent them
-unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="ListClassicDeviceOptions", arguments={…})  # IslandSettings0: which options exist / are writable
-unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="SetClassicDeviceOption",  arguments={…})  # one key from the recipe block (devicePath, optionName, value)
+unreal__describe_toolsets()   # once — read the exact argument names, never invent them
+unreal__call_tool(tool_name="ListClassicDeviceOptions", arguments={…})  # IslandSettings0: which options exist / are writable
+unreal__call_tool(tool_name="SetClassicDeviceOption", arguments={…})  # one key from the recipe block (devicePath, optionName, value)
 # … repeat SetClassicDeviceOption for each remaining key …
 save_current_level()   # once, after the whole recipe — never save_level=true inside other calls
 ```
@@ -130,7 +130,7 @@ keys = {
 save_current_level()   # once, after the whole recipe
 ```
 
-After any recipe: re-read the keys you set with Epic `GetClassicDeviceOptionValues`; if a key comes back `readonly_override`, stop and tell the user. Confirm Player Spawn Pad count (Epic `CreativeDeviceSubsystem` query, or `get_all_actors(label_filter="Spawn Pad", limit=500)`) == `MaxPlayers`.
+After any recipe: re-read the keys you set with Epic `GetClassicDeviceOptionValues`; if a key comes back `readonly_override`, stop and tell the user. Confirm Player Spawn Pad count (Epic device query, or `get_all_actors(label_filter="Spawn Pad", limit=500)`) == `MaxPlayers`.
 
 ## Player Movement Device caps
 

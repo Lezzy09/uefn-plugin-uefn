@@ -24,15 +24,15 @@ That **Fortnite** tree is a **UI gallery filter**, not a registry path. These al
 
 The hit's `path` is `{package}.{asset}` — append `_C` for the Content Drawer class.
 
-**5+ pieces (HARD):** one Epic `PythonScriptingTools.execute_python` script →
-`await call_tool("EditorToolset.LevelToolset.AddToSceneFromClass", …)` with `actorType.refPath` = that `Package.Asset_C`,
-then `LevelToolset.SetActorFolder` in the same script. Example house kit:
+**5+ pieces (HARD):** one Epic `execute_python` script (its toolset: unreal__describe_toolsets) →
+`await call_tool("AddToSceneFromClass", …)` with `actorType.refPath` = that `Package.Asset_C`,
+then `SetActorFolder` in the same script. Example house kit:
 `/Game/Creative/Sets/ArtDeco_Bank/BuildingPieces/AD_Bank_Floor.AD_Bank_Floor_C`.
 
 **Never** `AddToSceneFromAsset` on a `/Game/Creative` prop (mesh or not) — that creates
 `FortStaticMeshActor` and fails `AssetValidator_AssetReferenceRestrictions`. Leftover
 single props Epic cannot place: `spawn_actor(asset_path=…_C, label=…, folder=…)`.
-Devices: `CreativeDeviceSubsystem.ListDeviceAssets` → `AddToSceneFromAsset`, then `ObjectToolset.GetClass` (a `FortStaticMeshActor` → delete, place the `…_C` with `AddToSceneFromClass`). Then `save_current_level`.
+Devices: `ListDeviceAssets` → `AddToSceneFromAsset`, then `GetClass` (a `FortStaticMeshActor` → delete, place the `…_C` with `AddToSceneFromClass`). Then `save_current_level`.
 
 ---
 
@@ -50,12 +50,12 @@ Devices: `CreativeDeviceSubsystem.ListDeviceAssets` → `AddToSceneFromAsset`, t
 | Themed kits (castle, military, houses…) | `/Game/Creative/Sets/<Theme>` | e.g. `ArtDeco_Bank` floors/walls/stairs (`AD_Bank_*_C`), `GrayBox`, `MilitaryBase` |
 | Prop-set packs | `/Game/Creative/Sets/PropSets` | `Playgrounds`, `Primitives`, … |
 | **Harrowville** (horror) | `search_assets(search="Harrowville")` | Floor/Stair/Roof, Wall, Prop, Cliff galleries + `Harrowville House`; pairs with the Harrowville: Environment template |
-| **Stone Sanctum** (temple) | `search_assets(search="Stone Sanctum")` | Temple + Floor / Wall / Roof / Prop / Foundation galleries. Place `_C` via `LevelToolset.AddToSceneFromClass` |
+| **Stone Sanctum** (temple) | `search_assets(search="Stone Sanctum")` | Temple + Floor / Wall / Roof / Prop / Foundation galleries. Place `_C` via `AddToSceneFromClass` |
 | **Cluster Coast** (coastal) | `search_assets(search="Cluster Coast")` | Floor, Wall, Roof, Prop galleries + `Duck Yacht`, `Salty Duck` |
 | Trees / hedges | `/Game/Creative/Environments` | `search="Tree"` / `ApolloTrees` / `ApolloHedges` / `AthenaHedges` |
 
 **First pass:** search `/Game/Creative/**` → keep only `BlueprintGeneratedClass` `_C`.
-Place with `LevelToolset.AddToSceneFromClass` (batch) or leftover `spawn_actor(…_C)`. Skip
+Place with `AddToSceneFromClass` (batch) or leftover `spawn_actor(…_C)`. Skip
 `StaticMesh`, `/BakeData/`, `/HLOD/`, `SM_*`, `…/Meshes/` — page or search again.
 **Never** `AddToSceneFromAsset`. Trees: `/Game/Creative/Environments`
 (ApolloTrees, hedges) via `foliage_list_sources` → `foliage_scatter(sources=` those `_C` paths).
@@ -88,7 +88,7 @@ Workflow for a themed kit:
 list_assets(directory="/Game/Creative/Sets", recursive=false, limit=50)   # pick theme
 search_assets(search="GrayBox", directory="/Game/Creative/Sets/GrayBox", limit=30,
               fields=["asset_name","package_path","asset_class"])
-# keep BlueprintGeneratedClass …_C — LevelToolset.AddToSceneFromClass, never AddToSceneFromAsset
+# keep BlueprintGeneratedClass …_C — AddToSceneFromClass, never AddToSceneFromAsset
 ```
 
 ---
@@ -152,8 +152,8 @@ Custom project assets in Content Browser (weapons, imported meshes): `search_ass
 2. search_assets(search="<keyword>", directory="…", limit=20, fields=[…])
 3. Pick a BlueprintGeneratedClass path ending in `_C` (the search hit `path` is not spawnable as-is — append `_C`)
 4. get_asset_info / get_actor_bounds after one test spawn if scale is unknown
-5. Creative devices → Epic ListDeviceAssets → LevelToolset.AddToSceneFromAsset (check GetClass)
-   props → Epic LevelToolset.AddToSceneFromClass (5+ → one Epic execute_python script of await call_tool)
+5. Creative devices → Epic ListDeviceAssets → AddToSceneFromAsset (check GetClass)
+   props → Epic AddToSceneFromClass (5+ → one Epic execute_python script of await call_tool)
    leftovers → spawn_actor(…_C, label=..., folder=...) → snap_actor_to_ground
 6. take_high_res_screenshot → save_current_level
 ```
@@ -173,7 +173,7 @@ If zero hits: broaden keyword **or** step up one folder (e.g. Walls → Building
 
 | Content | Kind | Where / name |
 | --- | --- | --- |
-| **Frenzy Fields** | Floor, Wall, Roof and Props **galleries**; **Fields** prefab and **Barn** prefab | Content Browser → Fortnite → Galleries / Prefabs, search "Frenzy Fields". Farm / barnyard / countryside themes. Place the `*_C` Blueprint you find (`LevelToolset.AddToSceneFromClass`), never the meshes inside it |
+| **Frenzy Fields** | Floor, Wall, Roof and Props **galleries**; **Fields** prefab and **Barn** prefab | Content Browser → Fortnite → Galleries / Prefabs, search "Frenzy Fields". Farm / barnyard / countryside themes. Place the `*_C` Blueprint you find (`AddToSceneFromClass`), never the meshes inside it |
 
 ### Gaussian splats (Experimental)
 

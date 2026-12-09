@@ -13,10 +13,10 @@ Always probe the live build first:
 
 ```
 scene_graph_capabilities({})
-unreal__describe_toolsets({"toolset_names": ["EntityEditor.SceneGraphEditorSubsystem"]})   # component/class listing + AddComponent live here
+unreal__describe_toolsets({})   # find the component/class listing + AddComponent tools (toolset: unreal__describe_toolsets)
 ```
 
-Kinds reported by the SceneGraphEditorSubsystem component listing:
+Kinds reported by Epic's component listing (`ListComponentClasses`):
 
 | Kind | Meaning |
 |------|---------|
@@ -195,19 +195,19 @@ Custom `*_component` classes appear only **after** Verse compiles. Writing one:
 `verse_authoring` (lifecycle, stopping work in `OnEndSimulation`, interfaces for
 behaviour several components share).
 
-Resolution order in SceneGraphEditorSubsystem `AddComponent`:
+Resolution order in Epic `AddComponent`:
 
 1. Builtin alias (`mesh_component`, …)
-2. Short Verse class name (when listed by the SceneGraphEditorSubsystem component listing (`unreal__describe_toolsets` for the exact tool name))
+2. Short Verse class name (when listed by `ListComponentClasses`)
 3. Full object path — often:  
    `/<Project>/_Verse.Verse-<Module>-<class_name>`  
    Example: `/catland/_Verse.Verse-SolarOrbits-constant_rotation_component`
 
-If short name fails, call the SceneGraphEditorSubsystem component listing (`unreal__describe_toolsets` for the exact tool name) (and `reload_listener`
+If short name fails, call `ListComponentClasses` (and `reload_listener`
 if the list is stale after a Verse relink) — do not invent paths and do not
 walk `ObjectIterator` via `execute_python` (freezes the editor).
 
-After SceneGraphEditorSubsystem `AddComponent`, check `class_path`. A `VERSE_DEAD_*` class under
+After Epic `AddComponent`, check `class_path`. A `VERSE_DEAD_*` class under
 `/Engine/Transient` is a stale VM class: `reload_listener` → destroy and
 recreate the entity → attach again. Details:
 `skill_read_subskill("uefn", "verse_build_lifecycle")`.
@@ -218,14 +218,13 @@ recreate the entity → attach again. Details:
 
 ```
 unreal__call_tool({
-  "toolset_name": "EntityEditor.SceneGraphEditorSubsystem",
   "tool_name": "AddComponent",
   "arguments": {"entity": "Body_Earth", "componentClass": "<SM_Body_Earth's asset_generated mesh class from ListComponentClasses>"}
 })
 # a mesh with no transform_component is not positioned at all
-unreal__call_tool({"toolset_name": "EntityEditor.SceneGraphEditorSubsystem", "tool_name": "AddComponent", "arguments": {"entity": "Pivot_Earth", "componentClass": "transform_component"}})
+unreal__call_tool({"tool_name": "AddComponent", "arguments": {"entity": "Pivot_Earth", "componentClass": "transform_component"}})
 # argument names: read them from unreal__describe_toolsets first — never invent them
-# component fields: EditorToolset.ObjectToolset ListProperties / SetProperties on the returned component
+# component fields: ListProperties / SetProperties on the returned component
 ```
 
 Put FBX axis offsets on a **child** mesh entity (`SetLocalTransform`); keep the

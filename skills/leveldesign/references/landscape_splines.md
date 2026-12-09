@@ -145,7 +145,7 @@ Tested: 564 fitted pieces (287 three-way, 188 four-way, 28 five-way, 14 six-way,
   from straight above, a sideways road looks like a thin correct line.
 - `bScaleToWidth=False` keeps the modelled width. Give the control point `Width` = half the road width.
 - Kit FBX in metres import 100× small: convert to cm first (Blender headless, scale 100, export
-  axis_forward -Y, up Z, FBX_SCALE_NONE). `EditorToolset.StaticMeshToolset.GetBounds` must show real cm.
+  axis_forward -Y, up Z, FBX_SCALE_NONE). Epic `GetBounds` (its toolset: unreal__describe_toolsets) must show real cm.
 
 ### 5. Materials that show
 
@@ -153,7 +153,7 @@ Tested: 564 fitted pieces (287 three-way, 188 four-way, 28 five-way, 14 six-way,
   (`material.set_editor_property('used_with_spline_meshes', True)` + recompile). `MaterialEditingLibrary.set_material_usage`
   did not stick.
 - A mesh with **no UV layer** cannot show its baked textures: use flat colour/roughness materials or re-export with UVs.
-- Assign mesh slot materials with `EditorToolset.StaticMeshToolset.SetMaterial` (Python material assignment is
+- Assign mesh slot materials with Epic `SetMaterial` (its toolset: unreal__describe_toolsets) (Python material assignment is
   blocked in Ducky).
 
 ### 6. Generate and paste a whole network

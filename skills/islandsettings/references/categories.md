@@ -9,7 +9,7 @@ metadata:
 
 # Island Settings — writable key categories
 
-Only keys that Epic `ListClassicDeviceOptions` (`CreativeDeviceTools.CreativeDeviceSubsystem`) reports as writable (not `readonly_override`) can be set via `SetClassicDeviceOption`. Confirm on the live device — Epic adds/renames options over time.
+Only keys that Epic `ListClassicDeviceOptions` (its toolset: unreal__describe_toolsets) reports as writable (not `readonly_override`) can be set via `SetClassicDeviceOption`. Confirm on the live device — Epic adds/renames options over time.
 
 ## Matchmaking & session (CORE)
 

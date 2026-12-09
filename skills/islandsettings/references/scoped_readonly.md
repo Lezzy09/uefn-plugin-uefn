@@ -16,7 +16,7 @@ PropertyScope="CreativeMutator_WeaponSettings", PropertyName="Enabled"
 → inspect key: CreativeMutator_WeaponSettings:Enabled
 ```
 
-Raw property reads (Ducky `get_actor_properties`, Epic `ObjectToolset.GetProperties`) surface these as:
+Raw property reads (Ducky `get_actor_properties`, Epic `GetProperties` (its toolset: unreal__describe_toolsets)) surface these as:
 
 ```json
 {
@@ -40,7 +40,7 @@ They are **readable as override strings** but **not writable** through `actor.se
 
 1. Prefer an **unscoped** writable twin when it exists (`bGliderRedeployable`, `VoiceChat`, `MaxPlayers`, …).
 2. For true scoped-only options → if Epic `ListClassicDeviceOptions` lists them, set them with `SetClassicDeviceOption` (it writes like the Details panel); otherwise set them in the UEFN **Details** panel on Island Settings.
-3. Do **not** loop Epic `SetClassicDeviceOption` / `ObjectToolset.SetProperties` / `execute_python` retries on `readonly_override` keys.
+3. Do **not** loop Epic `SetClassicDeviceOption` / `SetProperties` / `execute_python` retries on `readonly_override` keys.
 
 ## Side components (also on the actor)
 

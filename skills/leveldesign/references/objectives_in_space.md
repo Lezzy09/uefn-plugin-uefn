@@ -32,7 +32,7 @@ Rule: from the approach, eye ~170, the objective (or its landmark) must be
 | **Race** | Linear or circuit; checkpoints on path only | Checkpoint pads / triggers; no skips |
 | **Hub quests** | Objective at spoke end; gate at hub mouth | Triggers / Verse unlock |
 
-For Creative option names: Epic `CreativeDeviceSubsystem` `ListClassicDeviceOptions` / `SetClassicDeviceOption`
+For Creative option names: Epic `ListClassicDeviceOptions` / `SetClassicDeviceOption`
 — never invent options.
 
 ## Spacing rules

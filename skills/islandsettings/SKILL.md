@@ -14,7 +14,7 @@ metadata:
 
 # UEFN Island Settings — CORE session setup
 
-Island Settings + spawn pads: Epic `CreativeDeviceTools.CreativeDeviceSubsystem` (`ListDeviceAssets`, `ListClassicDeviceOptions`, `SetClassicDeviceOption`) + `EditorToolset.LevelToolset.AddToSceneFromAsset` to place.
+Island Settings + spawn pads: Epic `ListDeviceAssets`, `ListClassicDeviceOptions`, `SetClassicDeviceOption` + `AddToSceneFromAsset` to place (their toolset: unreal__describe_toolsets).
 
 **CRITICAL — editor mutations are SERIAL:** spawn pads / Creative field sets —
 one heavy MCP call → wait → next. Never parallel `spawn_actor` for N pads in
@@ -67,7 +67,7 @@ If a Verse player-manager has `AllPlayerSpawners`, wire after placement: `wire_p
 | Job | Tool |
 |-----|------|
 | Find Island Settings / spawn pads | nested Epic `unreal__*` Creative device tools |
-| Read / write Island Settings | Epic `CreativeDeviceTools.CreativeDeviceSubsystem` `ListClassicDeviceOptions` / `SetClassicDeviceOption` (argument names from `unreal__describe_toolsets` — never invent them) |
+| Read / write Island Settings | Epic `ListClassicDeviceOptions` / `SetClassicDeviceOption` (argument names from `unreal__describe_toolsets` — never invent them) |
 | Wire pads → manager | `wire_player_spawners("<manager_label>")` |
 
 ## Session setup golden path (N players)

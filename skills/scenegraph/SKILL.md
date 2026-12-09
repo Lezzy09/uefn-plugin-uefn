@@ -1,7 +1,7 @@
 ---
 source_plugin_id: uefn
 name: scenegraph
-description: "UEFN Scene Graph — use when the task is entities, components, or Entity Prefabs: create/edit them via Epic SceneGraphEditorSubsystem + Ducky prefab helpers, query the exact Verse API from digests, author Verse components that compile and actually move, grant stock items/weapons through inventories, custom Armory weapon prefabs, custom non-weapon item prefabs, template abilities (fort_template_ability / fort_item_ability_component), Scene Graph cameras + orbit camera modifiers, fully custom entity player controllers (Move input, custom gravity/jump), custom player outfits and character templates, entity input subscriptions and FindPath navigation (both Experimental). Not for general Verse source (verse skill) or placed Creative devices (uefn skill)."
+description: "UEFN Scene Graph — use when the task is entities, components, or Entity Prefabs: create/edit them via Epic's entity/prefab tools + Ducky prefab helpers, query the exact Verse API from digests, author Verse components that compile and actually move, grant stock items/weapons through inventories, custom Armory weapon prefabs, custom non-weapon item prefabs, template abilities (fort_template_ability / fort_item_ability_component), Scene Graph cameras + orbit camera modifiers, fully custom entity player controllers (Move input, custom gravity/jump), custom player outfits and character templates, entity input subscriptions and FindPath navigation (both Experimental). Not for general Verse source (verse skill) or placed Creative devices (uefn skill)."
 license: MIT
 metadata:
   label: "UEFN Scene Graph"
@@ -89,9 +89,9 @@ hidden and reused, never destroyed and recreated in bursts (verse
 `runtime_pitfalls` §4).
 
 **Entity CRUD is nested Epic UEFN MCP.** Settings → MCPs → **UEFN MCP (Epic)**.
-Use `unreal__list_toolsets` → `unreal__describe_toolsets` → `unreal__call_tool` into
-`EntityEditor.SceneGraphEditorSubsystem` (`ListEntities`, `CreateEntity`, `AddComponent`,
-`SetEntityTransform`, …). There are no flat `unreal__<tool>` MCP tools.
+Use `unreal__list_toolsets` → `unreal__describe_toolsets` → `unreal__call_tool` with the tool name
+(`ListEntities`, `CreateEntity`, `AddComponent`,
+`SetEntityTransform`, … — its toolset: unreal__describe_toolsets). There are no flat `unreal__<tool>` MCP tools.
 Ducky keeps prefab helpers (`create_empty_prefab`, `create_prefab_from_entities`,
 `instantiate_prefab`, `convert_actors_to_entities`) plus `scene_graph_capabilities`.
 Epic toolsets speak **XYZ**; do not pass SpatialMath LUF into Epic `arguments`.
@@ -123,36 +123,33 @@ mutating a placed level instance as the primary workflow — see
 
 | Kind | Tools |
 |------|-------|
-| **PROBE** | `scene_graph_capabilities` (prefab helpers); entity CRUD via Epic `EntityEditor.SceneGraphEditorSubsystem` (`skill_read_subskill("uefn", "epic_mcp")`) |
-| **PREFAB (Epic)** | `EntityEditor.SceneGraphEditorSubsystem`: `CreatePrefab` (optional `parentClass` template), `GetPrefab`, `ApplyPrefabEdits`, `CreatePrefabFromEntities`, `GetPrefabForEntity`; prefab **contents** are edited with the SceneGraphEditorSubsystem tools on the prefab's `rootEntity` |
+| **PROBE** | `scene_graph_capabilities` (prefab helpers); entity CRUD via Epic `ListEntities` / `CreateEntity` (its toolset: unreal__describe_toolsets) (`skill_read_subskill("uefn", "epic_mcp")`) |
+| **PREFAB (Epic)** | `CreatePrefab` (optional `parentClass` template), `GetPrefab`, `ApplyPrefabEdits`, `CreatePrefabFromEntities`, `GetPrefabForEntity`; prefab **contents** are edited with the same Epic entity tools on the prefab's `rootEntity` |
 | **PREFAB (Ducky fallback)** | `create_empty_prefab`, `create_prefab_from_entities`, `instantiate_prefab`, `convert_actors_to_entities` |
 | **VERSE API** | `get_verse_api`, `search_verse_digest`, `list_verse_modules` |
 
 Always `scene_graph_capabilities({})` first for prefab helper availability. Entity
-list/create uses Epic SceneGraphEditorSubsystem (`ListEntities` / `CreateEntity`).
+list/create uses Epic `ListEntities` / `CreateEntity`.
 
 ## Golden path (build an entity in the editor)
 
 ```
 scene_graph_capabilities({})
-unreal__describe_toolsets({ "toolset_names": ["EntityEditor.SceneGraphEditorSubsystem"] })
+unreal__describe_toolsets({})   # find the entity tools and their exact arguments
 unreal__call_tool({
-  "toolset_name": "EntityEditor.SceneGraphEditorSubsystem",
   "tool_name": "ListEntities",
   "arguments": {}
 })
 unreal__call_tool({
-  "toolset_name": "EntityEditor.SceneGraphEditorSubsystem",
   "tool_name": "CreateEntity",
   "arguments": { … }   # XYZ; follow describe_toolsets schema / refPath
 })
 unreal__call_tool({
-  "toolset_name": "EntityEditor.SceneGraphEditorSubsystem",
   "tool_name": "AddComponent",
   "arguments": { … }
 })
-# Component fields: EditorToolset.ObjectToolset ListProperties / GetProperties / SetProperties
-# on the component object; SetEntityTransform via SceneGraphEditorSubsystem as needed.
+# Component fields: ListProperties / GetProperties / SetProperties
+# on the component object; SetEntityTransform as needed.
 # Prefab packaging stays on Ducky helpers below.
 ```
 
@@ -164,20 +161,20 @@ an empty prefab and hand the user Details-panel steps.
 ```
 # 1. Create the asset. Returns rootEntity + generatedClass. parentClass is optional
 #    (e.g. /Armory/_Verse/VNI/ArmoryRuntime.held_item_template).
-unreal__call_tool({"toolset_name": "EntityEditor.SceneGraphEditorSubsystem", "tool_name": "CreatePrefab",
+unreal__call_tool({"tool_name": "CreatePrefab",
   "arguments": {"folderPath": "Prefabs", "assetName": "EP_Lamp"}})
 
-# 2. Edit its contents with SceneGraphEditorSubsystem on rootEntity
-#    (/<Proj>/Prefabs/EP_Lamp.Default__EP_Lamp_C): AddComponent, ObjectToolset SetProperties
+# 2. Edit its contents with the entity tools on rootEntity
+#    (/<Proj>/Prefabs/EP_Lamp.Default__EP_Lamp_C): AddComponent, SetProperties
 #    on the component, CreateEntity with parentEntity = rootEntity for children (transforms relative to the root).
 #    Class paths: ListComponentClasses {"nameFilter": "..."}.
 
 # 3. Push edits to placed copies, then save the asset.
-unreal__call_tool({"toolset_name": "EntityEditor.SceneGraphEditorSubsystem", "tool_name": "ApplyPrefabEdits",
+unreal__call_tool({"tool_name": "ApplyPrefabEdits",
   "arguments": {"prefab": {"refPath": "/<Proj>/Prefabs/EP_Lamp.EP_Lamp"}}})
 save_asset(...)
 
-# 4. Place: SceneGraphEditorSubsystem CreateEntity with entityClass = generatedClass, then save_current_level().
+# 4. Place: CreateEntity with entityClass = generatedClass, then save_current_level().
 
 # Or package LOOSE level entities into a NEW prefab (sources become an instance).
 # NEVER call this on an already-placed EP_* instance — it can collapse the tree.
@@ -193,8 +190,8 @@ save_current_level()
 
 Static / always-on: prefab asset + placed copy + `save_current_level`.
 Use Verse `P_*` spawn **only** for runtime spawn/despawn. Prefab-owned
-structure/components after the asset exists: SceneGraphEditorSubsystem on the prefab's
-`rootEntity` (`SceneGraphEditorSubsystem.GetPrefab` returns it), `ApplyPrefabEdits`, save.
+structure/components after the asset exists: the entity tools on the prefab's
+`rootEntity` (`GetPrefab` returns it), `ApplyPrefabEdits`, save.
 Custom items step by step: `custom_items`.
 
 ## Golden path (write Verse against Scene Graph)
@@ -220,10 +217,10 @@ free-text hunts, `list_verse_modules` for the module map.
   (Save the prefab). Do not move bodies, add meshes, or attach comps on the
   placed level copy as the primary workflow — those become instance overrides
   (or destroy hierarchy). Details: `prefab_only`.
-- **Prefab contents are editable over MCP.** `SceneGraphEditorSubsystem.GetPrefab`
-  / `CreatePrefab` return the prefab's `rootEntity`; every SceneGraphEditorSubsystem tool
+- **Prefab contents are editable over MCP.** `GetPrefab`
+  / `CreatePrefab` return the prefab's `rootEntity`; every Epic entity tool
   (`AddComponent`, `CreateEntity` with `parentEntity`, `ListEntities` with
-  `rootEntity`) works on it, and `ObjectToolset.SetProperties` sets its components' fields. Then `ApplyPrefabEdits` and
+  `rootEntity`) works on it, and `SetProperties` sets its components' fields. Then `ApplyPrefabEdits` and
   save the asset. The old "MCP cannot see EntityPrefab tabs, use the UI" limit
   is gone — do the edit yourself. Do not “fix it on the level instance
   instead.”
@@ -325,7 +322,7 @@ free-text hunts, `list_verse_modules` for the module map.
   reference the project's digest-generated asset classes; Fortnite `/Game/...`
   content will not attach. New island assets use `get_project_info().content_root`
   (never invent `/Game/...` for creates).
-- **Entity names must be unique per level.** SceneGraphEditorSubsystem `CreateEntity` errors on
+- **Entity names must be unique per level.** `CreateEntity` errors on
   duplicates; rename instead of recreating.
 - **Entity and prefab names are Verse identifiers:** a letter or `_` first, then letters,
   digits and `_` (`Door_01`, `EP_Lamp`; never `Door 01`, `1stDoor`, `Door-A`). Old names
@@ -359,7 +356,7 @@ free-text hunts, `list_verse_modules` for the module map.
 ## After ANY scene graph change
 
 `save_current_level()` for level/instance edits. Prefab-owned asset edits:
-`SceneGraphEditorSubsystem.ApplyPrefabEdits`, then `save_asset` on the EntityPrefab.
+`ApplyPrefabEdits`, then `save_asset` on the EntityPrefab.
 Nothing auto-saves.
 
 ## Reference files

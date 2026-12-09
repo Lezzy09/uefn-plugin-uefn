@@ -183,8 +183,8 @@ has **no IK Retargeter toolset** (`unreal__describe_toolsets`). Use these routes
    / `get_symbol` for `IKRetargeter` / `IKRetargetBatchOperation`, then `execute_python`
    (Python must be enabled for the project).
 3. Bring the result into a sequence with
-   `ControlRigEditor.ControlRigSequencerEditorLibrary.LoadAnimSequenceIntoControlRigSectionWithRange` /
-   `SequencerScriptingEditor.SequencerToolsFunctionLibrary` (`ImportLevelSequenceFBX`, `ExportAnimSequence`, `LinkAnimSequence`).
+   `LoadAnimSequenceIntoControlRigSectionWithRange` / `ImportLevelSequenceFBX`, `ExportAnimSequence`,
+   `LinkAnimSequence` (their toolsets: `unreal__describe_toolsets`).
 
 Re-check `unreal__list_toolsets` once per session — if a retarget toolset appears, use it.
 

@@ -28,12 +28,11 @@ it: `skill_read_subskill("animation", "runtime_playback")`. Player body clips:
 ## Route 1 — Control Rig in a Level Sequence, then bake
 
 Authoring the rig was editor UI only on older builds. Epic MCP's
-`ControlRigEditor.ControlRigSequencerEditorLibrary` keys controls
+Control Rig sequencer tools key controls
 (`FindOrCreateControlRigTrackFromReference`, `GetControlRigControls`, `SetLocalControlRigTransform` /
 `SetLocalControlRigFloat` / `SetLocalControlRigRotator`, `KeyControls`, `KeyControlsAtFrames`,
 `LoadAnimSequenceIntoControlRigSectionWithRange`, `BakeToControlRigFromReference`) and
-`SequencerScriptingEditor.SequencerToolsFunctionLibrary.ExportAnimSequence`
-bakes the result (needs an AnimSequence with a Skeleton and a bounded playback range), so an
+`ExportAnimSequence` bakes the result (needs an AnimSequence with a Skeleton and a bounded playback range), so an
 agent can author the whole clip (uefn `epic_toolsets`; `sequencer_cinematics` § Sequencer
 through Epic MCP).
 

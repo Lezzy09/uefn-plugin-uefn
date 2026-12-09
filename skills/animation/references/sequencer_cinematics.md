@@ -27,19 +27,18 @@ Always `anim_author_capabilities({})` first. Tool availability varies by UEFN bu
 Epic exposes the engine's Sequencer scripting libraries as toolsets, one per library. Prefer
 them over `execute_python` for cameras, cuts and keys:
 
-| Toolset | Use for |
+| Job | Tools |
 | --- | --- |
-| `LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary` | `CreateLevelSequence` (`packagePath`, `assetName`), selection, loop mode, lock |
-| `LevelSequenceEditor.LevelSequenceEditorSubsystem` | `OpenLevelSequenceAsync`, `AddActors`, `CreateCameraBinding`, `BakeTransformWithSettings`, `PlayAsync`, `ConvertToCustomBinding` (possessable / spawnable); outliner `SetNodeMuted` / `SetNodeSolo` / `SetNodeLocked` |
-| `SequencerScripting.MovieSceneSequenceExtensions` | `SetPlaybackRange`, `AddTrack` (sequence tracks such as camera cuts), `GetBindings`, `FindBindingByName` |
-| `SequencerScripting.MovieSceneBindingExtensions` | `AddTrack` on a binding |
-| `SequencerScripting.MovieSceneTrackExtensions` | `AddSection` |
-| `SequencerScripting.MovieSceneSectionExtensions` | `SetRange`, `SetCameraCutBinding`; keys: `AddFloatKey` / `AddBoolKey` / `AddIntegerKey` / `AddStringKey`, `GetKeys`, `RemoveChannelKeyAtFrame` |
-| `SequencerScripting.MovieSceneConditionExtensions` | section / track conditions |
-| `ControlRigEditor.ControlRigSequencerEditorLibrary` | character acting: `FindOrCreateControlRigTrackFromReference`, `LoadAnimSequenceIntoControlRigSectionWithRange`, `GetControlRigControls`, `SetLocalControlRigTransform`, `KeyControls` / `KeyControlsAtFrames`, `BakeToControlRigFromReference`, `ImportFBXToControlRigTrack` |
-| `SequencerScriptingEditor.SequencerToolsFunctionLibrary` | `ImportLevelSequenceFBX`, `ExportAnimSequence`, `LinkAnimSequence` |
+| Make a sequence | `CreateLevelSequence` (`packagePath`, `assetName`); selection, loop mode, lock |
+| Open, bind, play | `OpenLevelSequenceAsync`, `AddActors`, `CreateCameraBinding`, `BakeTransformWithSettings`, `PlayAsync`, `ConvertToCustomBinding` (possessable / spawnable); outliner `SetNodeMuted` / `SetNodeSolo` / `SetNodeLocked` |
+| Sequence | `SetPlaybackRange`, `AddTrack` (sequence tracks such as camera cuts), `GetBindings`, `FindBindingByName` |
+| Binding / track | `AddTrack` on a binding; `AddSection` on a track |
+| Section and keys | `SetRange`, `SetCameraCutBinding`; `AddFloatKey` / `AddBoolKey` / `AddIntegerKey` / `AddStringKey`, `GetKeys`, `RemoveChannelKeyAtFrame`; section / track conditions |
+| Character acting (Control Rig) | `FindOrCreateControlRigTrackFromReference`, `LoadAnimSequenceIntoControlRigSectionWithRange`, `GetControlRigControls`, `SetLocalControlRigTransform`, `KeyControls` / `KeyControlsAtFrames`, `BakeToControlRigFromReference`, `ImportFBXToControlRigTrack` |
+| FBX in / out | `ImportLevelSequenceFBX`, `ExportAnimSequence`, `LinkAnimSequence` |
 
-Full tool list and argument names: `unreal__describe_toolsets`. Camera cuts no longer need `execute_python`:
+Each tool's toolset, the full tool list and argument names: `unreal__describe_toolsets` (names a tool shares,
+like `AddTrack`, appear in more than one toolset: pick the one for the object you hold). Camera cuts no longer need `execute_python`:
 `CreateCameraBinding` → `SetCameraCutBinding` on the camera cut section. VFX activated through Sequencer now play (fixed).
 
 ## Create sequence + bind actors
@@ -174,7 +173,7 @@ Import → MetaSound → device, all by MCP:
    `BuildToAsset`. Edit an existing one: `FindMetaSoundAssets` → `AttachBuilderToAsset`
    → `SetDefaults` → `CommitBuilderToAsset` → `DetachBuilderFromAsset`.
 3. Play it with an **Audio Player** device (music, ambience, loops, one-shots); set the
-   asset with `CreativeDeviceSubsystem.SetClassicDeviceOption`. Streaming-sound subtitles now wait for
+   asset with `SetClassicDeviceOption`. Streaming-sound subtitles now wait for
    the sound to start.
 
 ## FX and sound tracks in a sequence

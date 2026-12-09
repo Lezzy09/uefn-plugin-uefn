@@ -276,7 +276,7 @@ def _register_umg_tools(api) -> None:
         parent_ref_path: str = "",
         pretty: bool = False,
     ) -> str:
-        """Add a widget under a panel via UMGToolSet.AddWidget. Scaffold only — polish in the designer."""
+        """Add a widget under a panel via Epic's CreateAndAddWidget tool. Scaffold only — polish in the designer."""
         return _umg_json(
             api,
             "add_widget_to_tree",
@@ -291,7 +291,7 @@ def _register_umg_tools(api) -> None:
 
     @api.tool(intent=_UMG_INTENT)
     def remove_widget_from_tree(widget_path: str, widget_ref_path: str, pretty: bool = False) -> str:
-        """Remove a widget instance from the tree via UMGToolSet.RemoveWidget."""
+        """Remove a widget instance from the tree via Epic's RemoveWidget tool."""
         return _umg_json(
             api,
             "remove_widget_from_tree",

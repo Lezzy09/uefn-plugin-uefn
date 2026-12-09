@@ -126,8 +126,8 @@ if (PI := GetPlayerInput[Player]):
 4. **Save** the level.
 
 `ListClassicDeviceOptions` / `SetClassicDeviceOption` take
-`devicePath: {refPath: <actor path>}` (not `device`). They live in
-`CreativeDeviceTools.CreativeDeviceSubsystem`.
+`devicePath: {refPath: <actor path>}` (not `device`); `unreal__describe_toolsets`
+names their toolset.
 
 ## 4. Remove the stray buttons (the step everyone misses)
 

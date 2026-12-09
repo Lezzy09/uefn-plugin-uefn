@@ -23,7 +23,7 @@ Never hand an animation step to the person. Use the tool if there is one; if it 
 | New Level Sequence + bind | `create_level_sequence`, `add_sequence_binding` | Content Drawer → right-click → **Cinematics → Level Sequence** → open → **+ Track → Actor To Sequencer** |
 | Animation clip on a track | — (Epic `ControlRigSequencerEditorLibrary.LoadAnimSequenceIntoControlRigSectionWithRange` loads into a rig) | Actor row **+** → **Animation** → pick clip |
 | Transform keys | `add_transform_keys` | Actor row **+** → **Transform**, key with Enter |
-| Control Rig track | Epic `ControlRigEditor.ControlRigSequencerEditorLibrary.FindOrCreateControlRigTrackFromReference` | Actor row **+** → **Control Rig** → **Filter by Asset Skeleton** off (shows Fortnite rigs) → **Layered** on for additive → Body Rig / FX Control Rig |
+| Control Rig track | Epic `FindOrCreateControlRigTrackFromReference` | Actor row **+** → **Control Rig** → **Filter by Asset Skeleton** off (shows Fortnite rigs) → **Layered** on for additive → Body Rig / FX Control Rig |
 | Key controls | Epic `GetControlRigControls`, `SetLocalControlRigTransform`, `KeyControlsAtFrames` | Animation Mode, **G** off, select control, move, **Enter** |
 | Clip into a rig (edit it) | Epic `LoadAnimSequenceIntoControlRigSectionWithRange` / `BakeToControlRigFromReference` | Rig track right-click → **Import Sequence** or mesh track → **Bake to Control Rig** → **Reduce Keys** on |
 | Additive section on a rig | — | Rig track **+** → **Additive** |

@@ -68,6 +68,6 @@ In UEFN, canvases run in **restricted Card mode** (`IsRestricted` reports `restr
 | Page | Load when |
 | --- | --- |
 | `cards_and_pipelines` | Full Card API parameters, the 19 live Card types, Image-to-Mesh checklist, UEFN subgraphs (`PromptToMesh`, `Create_Character_Outfit`, `Generate_A_Pose`), refining, cross-canvas reuse, and limits |
-| `byok_providers` | Adding or testing a custom generation vendor preset in Canvas with `BYOKGenericProvider.BYOKAuthoringLibrary` |
+| `byok_providers` | Adding or testing a custom generation vendor preset in Canvas with Epic's BYOK authoring tools |
 
 Read with `skill_read_subskill("canvas", "<page>")`. For Epic's own latest instructions on the installed build, you can also call Epic's `GetSkills` (its toolset: `unreal__describe_toolsets`) for the Canvas Card workflow skill.
